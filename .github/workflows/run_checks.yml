@@ -19,12 +19,20 @@ jobs:
             - os: ubuntu-latest
               kotlin: ./kotlin
               exampleNativeApp: linux-app
+              testPlatforms: ""
             - os: windows-latest
               kotlin: ./kotlin.bat
               exampleNativeApp: windows-app
+              testPlatforms: ""
             - os: macos-latest
               kotlin: ./kotlin
               exampleNativeApp: macos-app
+              # The runner's tvOS/watchOS simulators abort (SIGABRT) or get
+              # OOM-killed (SIGKILL), and the Playwright-based Wasm browser tests
+              # time out under that load. The Apple code lives in `src@apple`
+              # (there is no `src@ios`) and is fully covered by macosArm64; the
+              # web targets are covered by the Linux/Windows jobs.
+              testPlatforms: "-p jvm -p macosArm64"
     env:
         KOTLIN_CLI_NO_WELCOME_BANNER: "1"
     steps:
@@ -206,7 +214,8 @@ jobs:
     - name: Install to local maven
       run: ${{ matrix.kotlin }} publish mavenLocal
     - name: Run tests
-      run: ${{ matrix.kotlin }} test
+      # macOS restricts the platforms, see the `testPlatforms` matrix comment.
+      run: ${{ matrix.kotlin }} test ${{ matrix.testPlatforms }}
     - name: Build everything
       run: ${{ matrix.kotlin }} build
     # The Kotlin Toolchain example is a standalone project, like the Gradle

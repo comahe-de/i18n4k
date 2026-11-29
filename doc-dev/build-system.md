@@ -240,6 +240,22 @@ Verified: 112 JVM tests pass, including `i18n4k-generator` tests that read
 `src/test/files/...` relative to the module directory (the Toolchain runs tests with the module
 directory as CWD).
 
+### macOS test platforms
+
+`./kotlin test` runs every platform the host supports. On the macOS CI runner the tvOS/watchOS
+simulator tests abort (`SIGABRT`, exit 134) or are OOM-killed (`SIGKILL`, exit 137), and the
+Playwright-based `wasmJs` browser tests time out (30 s navigating to `test.html`) while those run in
+parallel. The macOS job therefore runs
+
+```sh
+./kotlin test -p jvm -p macosArm64
+```
+
+There is no `src@ios`/`test@ios` in the library modules, so `macosArm64` exercises the whole
+`src@apple` source set. Web tests and the remaining native targets run in the Linux and Windows
+jobs, which do not have this limitation. The tvOS/watchOS/`wasmJs` targets are still *built* on
+macOS by `./kotlin build`; only *running* their tests is skipped there.
+
 ## API documentation / Javadoc
 
 There is **no Dokka integration** in this repository. The Kotlin Toolchain always adds an
