@@ -22,12 +22,18 @@ jobs:
               testPlatforms: ""
               buildPlatforms: ""
               composeExamplePlatforms: ""
+              # Gradle cannot filter targets on the command line, so only the
+              # tasks of this host's target are requested. Avoids the browser
+              # tests that make `build` hang on Linux.
+              gradleComposeTasks: ":shared:jvmTest :composeApp:jvmTest"
             - os: windows-latest
               kotlin: ./kotlin.bat
               exampleNativeApp: windows-app
               testPlatforms: ""
               buildPlatforms: ""
               composeExamplePlatforms: ""
+              # The only host that builds every target of this example.
+              gradleComposeTasks: "build"
             - os: macos-latest
               kotlin: ./kotlin
               exampleNativeApp: macos-app
@@ -49,6 +55,10 @@ jobs:
               # Compose+i18n4k integration on macOS; the Apple frameworks are
               # built by the Windows/Linux jobs and the library's own targets.
               composeExamplePlatforms: "-p jvm -p wasmJs"
+              # Only the Apple-specific part of the Gradle example: the iOS
+              # simulator framework link and tests. `build` takes ~1h20m here
+              # (K/N framework linking, webpack, browser/simulator tests).
+              gradleComposeTasks: ":composeApp:linkDebugFrameworkIosSimulatorArm64 :shared:iosSimulatorArm64Test :composeApp:jvmTest"
     env:
         KOTLIN_CLI_NO_WELCOME_BANNER: "1"
     steps:
@@ -267,15 +277,15 @@ jobs:
       working-directory: ./i18n4k-gradle-plugin
       run: ./gradlew build
     - name: Build Compose-Multiplatform example
-      # On Linux the build hangs (why?), and on macOS it takes 1h20m: K/N links
-      # the iOS frameworks (debug+release), the JS/Wasm bundles are built with
-      # webpack, and the browser/simulator tests run. Windows covers the Gradle
-      # plugin's Compose integration in a few minutes; Compose on macOS is
-      # covered by the Kotlin Toolchain Compose example above.
-      if: runner.os == 'Windows'
+      # Gradle has no platform filter like `kotlin build -p`, so each host
+      # requests only the tasks of its platform: Linux builds/tests the JVM
+      # (desktop) target, macOS the iOS simulator framework plus the JVM tests,
+      # Windows the full `build`. Only invoking the full `build` everywhere was
+      # the problem: it hangs on Linux (browser tests) and takes ~1h20m on macOS.
+      if: ${{ always() }}
       shell: bash
       working-directory: ./examples/example-compose
-      run: ./gradlew build
+      run: ./gradlew ${{ matrix.gradleComposeTasks }}
     - name: Build JVM example
       if: ${{ always() }}
       shell: bash

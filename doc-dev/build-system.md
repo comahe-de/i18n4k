@@ -273,11 +273,21 @@ frameworks (`iosArm64` + `iosSimulatorArm64`, debug + release) took ~28 m. The A
 that project are built on the other hosts, and the library's own Apple targets are covered by the
 `macosArm64` build above.
 
-The Gradle Compose-Multiplatform example (`examples/example-compose`) is only built on Windows. It
-hangs on Linux, and on macOS `./gradlew build` takes ~1 h 20 m (K/N framework linking, webpack for
-the JS/Wasm bundles, browser and iOS-simulator tests). Windows covers the Gradle plugin's Compose
-integration in a few minutes, and Compose on macOS is covered by the Kotlin Toolchain Compose
-example.
+The Gradle Compose-Multiplatform example (`examples/example-compose`) cannot use a platform filter like
+`kotlin build -p`: Gradle runs whatever tasks you ask for. The workflow therefore requests only the
+tasks of each host's platform:
+
+| Host | Tasks |
+| --- | --- |
+| Linux | `:shared:jvmTest :composeApp:jvmTest` |
+| macOS | `:composeApp:linkDebugFrameworkIosSimulatorArm64 :shared:iosSimulatorArm64Test :composeApp:jvmTest` |
+| Windows | `build` (all targets, including Android, JS and Wasm) |
+
+Invoking the full `build` everywhere was the problem: it hangs on Linux (the browser tests) and takes
+~1 h 20 m on macOS (K/N framework linking, webpack for the JS/Wasm bundles, browser and
+iOS-simulator tests, Android lint). The per-host task sets keep the relevant validation — the
+Gradle plugin's code generation for the JVM/desktop target on Linux, the iOS framework link and iOS
+tests on macOS, and everything on Windows — while staying in the minutes range.
 
 ## API documentation / Javadoc
 
