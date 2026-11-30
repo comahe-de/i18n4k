@@ -20,10 +20,14 @@ jobs:
               kotlin: ./kotlin
               exampleNativeApp: linux-app
               testPlatforms: ""
+              buildPlatforms: ""
+              composeExamplePlatforms: ""
             - os: windows-latest
               kotlin: ./kotlin.bat
               exampleNativeApp: windows-app
               testPlatforms: ""
+              buildPlatforms: ""
+              composeExamplePlatforms: ""
             - os: macos-latest
               kotlin: ./kotlin
               exampleNativeApp: macos-app
@@ -33,6 +37,18 @@ jobs:
               # (there is no `src@ios`) and is fully covered by macosArm64; the
               # web targets are covered by the Linux/Windows jobs.
               testPlatforms: "-p jvm -p macosArm64"
+              # `build` links test binaries for every platform. On macOS that
+              # alone takes ~2h50m (cross toolchains for linux/mingw are
+              # downloaded, then ~40 binaries are linked on 3 cores). Production
+              # code for all platforms is already built and published by
+              # `Install to local maven`; the other hosts compile all test
+              # sources. So macOS only builds what it can also run.
+              buildPlatforms: "-p jvm -p macosArm64"
+              # Building the Compose example's iOS frameworks (arm64 + simulator,
+              # debug + release) took ~28m. jvm and wasmJs validate the
+              # Compose+i18n4k integration on macOS; the Apple frameworks are
+              # built by the Windows/Linux jobs and the library's own targets.
+              composeExamplePlatforms: "-p jvm -p wasmJs"
     env:
         KOTLIN_CLI_NO_WELCOME_BANNER: "1"
     steps:
@@ -217,7 +233,8 @@ jobs:
       # macOS restricts the platforms, see the `testPlatforms` matrix comment.
       run: ${{ matrix.kotlin }} test ${{ matrix.testPlatforms }}
     - name: Build everything
-      run: ${{ matrix.kotlin }} build
+      # macOS restricts the platforms, see the `buildPlatforms` matrix comment.
+      run: ${{ matrix.kotlin }} build ${{ matrix.buildPlatforms }}
     # The Kotlin Toolchain example is a standalone project, like the Gradle
     # examples below. It consumes the artifacts published to Maven Local above.
     - name: Build the Kotlin Toolchain example project
@@ -237,7 +254,9 @@ jobs:
     - name: Build the Kotlin Toolchain Compose example
       if: ${{ always() }}
       working-directory: ./examples-kotlin-toolchain/example-compose
-      run: ${{ matrix.kotlin }} build
+      # macOS restricts the platforms, see the `composeExamplePlatforms`
+      # matrix comment.
+      run: ${{ matrix.kotlin }} build ${{ matrix.composeExamplePlatforms }}
     - name: Test the Kotlin Toolchain Compose example
       if: ${{ always() }}
       working-directory: ./examples-kotlin-toolchain/example-compose
@@ -248,8 +267,12 @@ jobs:
       working-directory: ./i18n4k-gradle-plugin
       run: ./gradlew build
     - name: Build Compose-Multiplatform example
-      # Build hangs on Linux. Why????
-      if: runner.os != 'Linux'
+      # On Linux the build hangs (why?), and on macOS it takes 1h20m: K/N links
+      # the iOS frameworks (debug+release), the JS/Wasm bundles are built with
+      # webpack, and the browser/simulator tests run. Windows covers the Gradle
+      # plugin's Compose integration in a few minutes; Compose on macOS is
+      # covered by the Kotlin Toolchain Compose example above.
+      if: runner.os == 'Windows'
       shell: bash
       working-directory: ./examples/example-compose
       run: ./gradlew build

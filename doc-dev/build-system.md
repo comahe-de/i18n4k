@@ -240,7 +240,7 @@ Verified: 112 JVM tests pass, including `i18n4k-generator` tests that read
 `src/test/files/...` relative to the module directory (the Toolchain runs tests with the module
 directory as CWD).
 
-### macOS test platforms
+### macOS: restricting platforms
 
 `./kotlin test` runs every platform the host supports. On the macOS CI runner the tvOS/watchOS
 simulator tests abort (`SIGABRT`, exit 134) or are OOM-killed (`SIGKILL`, exit 137), and the
@@ -253,8 +253,31 @@ parallel. The macOS job therefore runs
 
 There is no `src@ios`/`test@ios` in the library modules, so `macosArm64` exercises the whole
 `src@apple` source set. Web tests and the remaining native targets run in the Linux and Windows
-jobs, which do not have this limitation. The tvOS/watchOS/`wasmJs` targets are still *built* on
-macOS by `./kotlin build`; only *running* their tests is skipped there.
+jobs, which do not have this limitation.
+
+`./kotlin build` has the same problem, only worse: it links the *test* binaries of every platform.
+On macOS that took **2 h 50 m** (measured in CI run `46309133778`) because the linux/mingw cross
+toolchains are downloaded first and then ~40 binaries are linked on 3 cores. The macOS job
+therefore also restricts the build:
+
+```sh
+./kotlin build -p jvm -p macosArm64
+```
+
+Production code for *all* platforms is still compiled and published on every host by
+`Install to local maven` (`publish mavenLocal`), and the Linux/Windows `build` steps compile the
+test sources for every platform. On macOS only the host-runnable binaries are built.
+
+The Kotlin Toolchain Compose example is built with `-p jvm -p wasmJs` on macOS: linking its iOS
+frameworks (`iosArm64` + `iosSimulatorArm64`, debug + release) took ~28 m. The Apple frameworks of
+that project are built on the other hosts, and the library's own Apple targets are covered by the
+`macosArm64` build above.
+
+The Gradle Compose-Multiplatform example (`examples/example-compose`) is only built on Windows. It
+hangs on Linux, and on macOS `./gradlew build` takes ~1 h 20 m (K/N framework linking, webpack for
+the JS/Wasm bundles, browser and iOS-simulator tests). Windows covers the Gradle plugin's Compose
+integration in a few minutes, and Compose on macOS is covered by the Kotlin Toolchain Compose
+example.
 
 ## API documentation / Javadoc
 
