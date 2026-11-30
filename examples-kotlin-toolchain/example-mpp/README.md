@@ -1,7 +1,7 @@
 # i18n4k — example-mpp (Kotlin Toolchain)
 
 Standalone Kotlin Toolchain port of
-[`../../examples/example-mpp`](../../examples/example-mpp). It is a full
+[`../../examples-gradle/example-mpp`](../../examples-gradle/example-mpp). It is a full
 multi-platform application, not a library:
 
 | Module | Product | Description |

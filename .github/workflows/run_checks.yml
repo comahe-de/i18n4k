@@ -105,11 +105,11 @@ jobs:
         && chmod +x ./i18n4k-gradle-plugin/gradlew
         && chmod +x ./examples-kotlin-toolchain/example-mpp/kotlin
         && chmod +x ./examples-kotlin-toolchain/example-compose/kotlin
-        && chmod +x ./examples/example-jvm/gradlew
-        && chmod +x ./examples/example-mpp/gradlew
-        && chmod +x ./examples/example-android/gradlew
-        && chmod +x ./examples/example-android-agp8/gradlew
-        && chmod +x ./examples/example-compose/gradlew
+        && chmod +x ./examples-gradle/example-jvm/gradlew
+        && chmod +x ./examples-gradle/example-mpp/gradlew
+        && chmod +x ./examples-gradle/example-android/gradlew
+        && chmod +x ./examples-gradle/example-android-agp8/gradlew
+        && chmod +x ./examples-gradle/example-compose/gradlew
     - name: Kotlin Toolchain version infos
       run: ${{ matrix.kotlin }} --version
     # **Android SDK license workaround (Windows)**
@@ -284,27 +284,27 @@ jobs:
       # the problem: it hangs on Linux (browser tests) and takes ~1h20m on macOS.
       if: ${{ always() }}
       shell: bash
-      working-directory: ./examples/example-compose
+      working-directory: ./examples-gradle/example-compose
       run: ./gradlew ${{ matrix.gradleComposeTasks }}
     - name: Build JVM example
       if: ${{ always() }}
       shell: bash
-      working-directory: ./examples/example-jvm
+      working-directory: ./examples-gradle/example-jvm
       run: ./gradlew build
     - name: Build MPP example
       if: ${{ always() }}
       shell: bash
-      working-directory: ./examples/example-mpp
+      working-directory: ./examples-gradle/example-mpp
       run: ./gradlew build
     - name: Build Android example
       if: ${{ always() }}
       shell: bash
-      working-directory: ./examples/example-android
+      working-directory: ./examples-gradle/example-android
       run: ./gradlew build
     - name: Build Android AGP8 example
       if: ${{ always() }}
       shell: bash
-      working-directory: ./examples/example-android-agp8
+      working-directory: ./examples-gradle/example-android-agp8
       run: ./gradlew build
     # Stop Gradle daemons to free locks on cache files.
     # https://github.com/actions/setup-java/issues/633#issuecomment-2219579714
@@ -312,11 +312,11 @@ jobs:
       shell: bash
       run: |
         ./i18n4k-gradle-plugin/gradlew --stop
-        ./examples/example-jvm/gradlew  --stop
-        ./examples/example-mpp/gradlew  --stop
-        ./examples/example-android/gradlew  --stop
-        ./examples/example-android-agp8/gradlew  --stop
-        ./examples/example-compose/gradlew  --stop
+        ./examples-gradle/example-jvm/gradlew  --stop
+        ./examples-gradle/example-mpp/gradlew  --stop
+        ./examples-gradle/example-android/gradlew  --stop
+        ./examples-gradle/example-android-agp8/gradlew  --stop
+        ./examples-gradle/example-compose/gradlew  --stop
     - uses: actions/upload-artifact@v4
       if: ${{ always() }}
       with:
@@ -326,8 +326,8 @@ jobs:
             examples-kotlin-toolchain/example-mpp/build/reports/
             examples-kotlin-toolchain/example-compose/build/reports/
             i18n4k-gradle-plugin/build/test-results/
-            examples/example-jvm/build/test-results/
-            examples/example-mmp/build/test-results/
-            examples/example-android/build/test-results/
-            examples/example-android-agp8/build/test-results/
-            examples/example-compose/build/test-results/
+            examples-gradle/example-jvm/build/test-results/
+            examples-gradle/example-mmp/build/test-results/
+            examples-gradle/example-android/build/test-results/
+            examples-gradle/example-android-agp8/build/test-results/
+            examples-gradle/example-compose/build/test-results/

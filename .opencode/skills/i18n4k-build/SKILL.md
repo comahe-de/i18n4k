@@ -13,7 +13,7 @@ Repository-specific build knowledge. Full details: [`doc-dev/build-system.md`](.
   modules. Never add `build.gradle.kts`/`settings.gradle.kts` there; never run Gradle for them.
 - Use `./kotlin` on Linux/macOS and `./kotlin.bat` on Windows (the shell wrapper cannot run
   under PowerShell). Same for `./gradlew` vs `.\gradlew.bat`.
-- **Never modify `examples/*`** — they are consumer samples for the Gradle plugin.
+- **Never modify `examples-gradle/*`** — they are consumer samples for the Gradle plugin.
 - `i18n4k-gradle-plugin` stays a **nested Gradle build**; it needs the libraries in
   `~/.m2` first (`./kotlin publish mavenLocal`).
 - Do not publish from several CI hosts. The Toolchain publishes all platforms from one host;

@@ -5,7 +5,7 @@ i18n4k. User-facing documentation (formatters, message syntax, …) lives in [`.
 and [`../readme.md`](../readme.md).
 
 The build was migrated from Gradle to the **Kotlin Toolchain 0.14.1** (formerly Amper).
-`examples/*` and the `i18n4k-gradle-plugin` intentionally remain Gradle builds.
+`examples-gradle/*` and the `i18n4k-gradle-plugin` intentionally remain Gradle builds.
 
 ## Start here
 
@@ -66,7 +66,7 @@ Useful options:
 
 - **Never** add Gradle build files to `i18n4k-core`, `i18n4k-cldr-plural-rules` or
   `i18n4k-generator`; they are Kotlin Toolchain modules.
-- **Never** change `examples/*`; they are consumer samples for the Gradle plugin.
+- **Never** change `examples-gradle/*`; they are consumer samples for the Gradle plugin.
 - Keep `i18n4k-gradle-plugin` on Gradle; the Toolchain has no Gradle-plugin product type.
 - The Kotlin Toolchain publishes **all** platforms from **one** host. Do not publish from
   several CI hosts (Maven Central rejects duplicates).

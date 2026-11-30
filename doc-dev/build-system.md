@@ -8,7 +8,7 @@
 | `i18n4k-cldr-plural-rules` | Kotlin Toolchain 0.14.1 (`kmp/lib`) | Multiplatform library |
 | `i18n4k-generator` | Kotlin Toolchain 0.14.1 (`jvm/lib`, `layout: maven-like`) | JVM library |
 | `i18n4k-gradle-plugin` | **Gradle** (nested build) | The Toolchain has no product type for Gradle plugins |
-| `examples/*` | **Gradle** | Consumer samples for the Gradle plugin — do not modify |
+| `examples-gradle/*` | **Gradle** | Consumer samples for the Gradle plugin — do not modify |
 | `examples-kotlin-toolchain/*` | Kotlin Toolchain, one standalone project each | Consumer samples for the Kotlin Toolchain plugin |
 
 The Kotlin Toolchain is JetBrains' declarative `kotlin` CLI (formerly Amper). Configuration is
@@ -35,7 +35,7 @@ examples-kotlin-toolchain/         # standalone projects (own project.yaml/wrapp
     shared/                        # kmp/lib with the i18n4k plugin enabled
     jvm-app/, js-app/              # JVM (Swing) and JS apps
     windows-app/, linux-app/, macos-app/
-  example-compose/                 # Compose Multiplatform app, port of examples/example-compose
+  example-compose/                 # Compose Multiplatform app, port of examples-gradle/example-compose
     project.yaml, kotlin, kotlin.bat
     plugins/i18n4k/                # same local plugin wrapper
     shared/                        # Compose UI, i18n bundles, composeResources
@@ -45,7 +45,7 @@ i18n4k-gradle-plugin/              # nested, self-contained Gradle build
 ```
 
 The root `project.yaml` contains only the three libraries. The Kotlin Toolchain examples are
-standalone projects, exactly like the Gradle examples in `examples/`: each has its own
+standalone projects, exactly like the Gradle examples in `examples-gradle/`: each has its own
 `project.yaml`, its own `kotlin`/`kotlin.bat` wrapper and depends on the **published** artifacts
 (Maven Central, or Maven Local after `./kotlin publish mavenLocal`), never on the modules here.
 
@@ -273,7 +273,7 @@ frameworks (`iosArm64` + `iosSimulatorArm64`, debug + release) took ~28 m. The A
 that project are built on the other hosts, and the library's own Apple targets are covered by the
 `macosArm64` build above.
 
-The Gradle Compose-Multiplatform example (`examples/example-compose`) cannot use a platform filter like
+The Gradle Compose-Multiplatform example (`examples-gradle/example-compose`) cannot use a platform filter like
 `kotlin build -p`: Gradle runs whatever tasks you ask for. The workflow therefore requests only the
 tasks of each host's platform:
 

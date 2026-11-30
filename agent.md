@@ -14,7 +14,7 @@ generator for Kotlin. Group `de.comahe.i18n4k`, version `0.12.0-SNAPSHOT`.
 | `i18n4k-cldr-plural-rules` | Kotlin Toolchain `kmp/lib` | CLDR plural formatters |
 | `i18n4k-generator` | Kotlin Toolchain `jvm/lib` | code generator (KotlinPoet) |
 | `i18n4k-gradle-plugin` | **Gradle** (nested build) | Gradle plugin |
-| `examples/*` | **Gradle** | Gradle consumer samples — **not** part of the root project |
+| `examples-gradle/*` | **Gradle** | Gradle consumer samples — **not** part of the root project |
 | `examples-kotlin-toolchain/*` | Kotlin Toolchain (standalone projects) | Kotlin Toolchain consumer samples; **not** part of the root project |
 
 Build system: **Kotlin Toolchain 0.14.1** (formerly Amper), wrapper pinned in `kotlin`/`kotlin.bat`.
@@ -22,7 +22,7 @@ Build system: **Kotlin Toolchain 0.14.1** (formerly Amper), wrapper pinned in `k
 ## Hard rules
 
 1. Never add Gradle files to the Toolchain modules and never run Gradle for them.
-2. `examples/*`. and  `examples-kotlin-toolchain/*` are standalone projects consuming the published artifacts —
+2. `examples-gradle/*`. and  `examples-kotlin-toolchain/*` are standalone projects consuming the published artifacts —
    do not add them to the root `project.yaml` or make them depend on local modules.
 3. Keep `i18n4k-gradle-plugin` on Gradle: the Toolchain has no Gradle-plugin product type.
 4. On Windows use `./kotlin.bat` / `.\gradlew.bat`; the extension-less shell wrappers do not run

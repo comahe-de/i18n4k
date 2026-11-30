@@ -12,7 +12,7 @@ current build instructions see [`build-system.md`](build-system.md); for releasi
 | `i18n4k-cldr-plural-rules` | yes | `kmp/lib`, 23 platforms |
 | `i18n4k-generator` | yes | `jvm/lib`, `layout: maven-like` |
 | `i18n4k-gradle-plugin` | **no** | No Gradle-plugin product type in the Toolchain; stays a nested Gradle build |
-| `examples/*` | **no** | Consumer samples for the Gradle plugin; intentionally untouched |
+| `examples-gradle/*` | **no** | Consumer samples for the Gradle plugin; intentionally untouched |
 
 ## Gradle files removed
 

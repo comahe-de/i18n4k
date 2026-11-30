@@ -436,7 +436,7 @@ Hallo, i18n4k!
 
 ## Example projects
 
-Please also check the examples projects in the [examples](./examples) folder
+Please also check the examples projects in the [examples-gradle](./examples-gradle) folder
 (Gradle) and the Kotlin Toolchain examples in
 [examples-kotlin-toolchain](./examples-kotlin-toolchain). Each example is a
 standalone project with its own build files and consumes the published i18n4k

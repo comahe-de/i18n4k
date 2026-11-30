@@ -1,7 +1,7 @@
 # i18n4k — example-compose (Kotlin Toolchain)
 
 Standalone Kotlin Toolchain port of
-[`../../examples/example-compose`](../../examples/example-compose): a Compose
+[`../../examples-gradle/example-compose`](../../examples-gradle/example-compose): a Compose
 Multiplatform application that demonstrates i18n4k features such as typed
 parameters, plural/ordinal selection, message attributes and value types.
 

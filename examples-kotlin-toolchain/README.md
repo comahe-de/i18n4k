@@ -1,6 +1,6 @@
 # i18n4k — Kotlin Toolchain examples
 
-Kotlin Toolchain counterparts of the Gradle examples in [`../examples`](../examples).
+Kotlin Toolchain counterparts of the Gradle examples in [`../examples-gradle`](../examples-gradle).
 
 Each entry is a **standalone Kotlin Toolchain project** with its own
 `project.yaml` and `kotlin`/`kotlin.bat` wrapper. Like the Gradle examples, they
@@ -11,7 +11,7 @@ published i18n4k artifacts (Maven Central, or Maven Local after
 ## [`example-mpp`](example-mpp)
 
 Kotlin Multiplatform application and counterpart of
-[`../examples/example-mpp`](../examples/example-mpp):
+[`../examples-gradle/example-mpp`](../examples-gradle/example-mpp):
 
 * `shared` — `kmp/lib` (JVM, JS, Native) with the i18n4k plugin enabled and the
   message bundles.
@@ -27,7 +27,7 @@ See [`example-mpp/README.md`](example-mpp/README.md) for run instructions.
 ## [`example-compose`](example-compose)
 
 Compose Multiplatform application and counterpart of
-[`../examples/example-compose`](../examples/example-compose):
+[`../examples-gradle/example-compose`](../examples-gradle/example-compose):
 
 * `shared` — `kmp/lib` with the Compose UI, the i18n4k plugin, message bundles
   and Compose resources.

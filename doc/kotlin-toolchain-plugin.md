@@ -289,7 +289,7 @@ app.
 [`examples-kotlin-toolchain/example-mpp`](../examples-kotlin-toolchain/example-mpp)
 is a standalone Kotlin Toolchain project (its own `project.yaml` and
 `kotlin`/`kotlin.bat` wrapper) and the counterpart of
-[`examples/example-mpp`](../examples/example-mpp). Like the Gradle examples, it
+[`examples-gradle/example-mpp`](../examples-gradle/example-mpp). Like the Gradle examples, it
 is not part of the repository's root project and consumes the published
 artifacts:
 
@@ -327,7 +327,7 @@ it. See [`example-mpp/README.md`](../examples-kotlin-toolchain/example-mpp/READM
 
 [`examples-kotlin-toolchain/example-compose`](../examples-kotlin-toolchain/example-compose)
 is the standalone Compose Multiplatform port of
-[`examples/example-compose`](../examples/example-compose) and demonstrates
+[`examples-gradle/example-compose`](../examples-gradle/example-compose) and demonstrates
 typed parameters, plural/ordinal selection, message attributes and value types:
 
 * `shared` — a `kmp/lib` with the Compose UI, Compose resources and the plugin.
