@@ -32,6 +32,36 @@ cd i18n4k-gradle-plugin
 
 On Windows use `./kotlin.bat` and `.\gradlew.bat`.
 
+## Regenerating CLDR number formatting data
+
+`i18n4k-core/src/de/comahe/i18n4k/strings/NumberFormattingInfoData.kt` is generated from
+[`cldr-json`](https://github.com/unicode-org/cldr-json) by the Kotlin script
+[`generate-number-formatting-info.main.kts`](generate-number-formatting-info.main.kts).
+
+The Kotlin Toolchain wrapper (`./kotlin`) cannot run standalone `.main.kts` scripts. Use the
+`kotlinc` from a [standalone Kotlin compiler distribution](https://github.com/JetBrains/kotlin/releases)
+instead (the script declares its only dependency, Gson, via `@file:DependsOn`):
+
+```sh
+kotlinc -script doc-dev/generate-number-formatting-info.main.kts
+kotlinc -script doc-dev/generate-number-formatting-info.main.kts -- --check
+```
+
+With the classic Kotlin runner (also part of the compiler distribution):
+
+```sh
+kotlin doc-dev/generate-number-formatting-info.main.kts -- --check
+```
+
+Useful options:
+
+- `--cldr-version 49.0.0` — CLDR release to read
+- `--cldr-dir PATH` — read from a local `cldr-json` checkout instead of GitHub
+  (the repository root or its nested `cldr-json` directory)
+- `--out PATH` — output file
+- `--check` — verify that the committed file is up to date
+- `--help` — show the usage text
+
 ## Rules of thumb
 
 - **Never** add Gradle build files to `i18n4k-core`, `i18n4k-cldr-plural-rules` or

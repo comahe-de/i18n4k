@@ -3,8 +3,11 @@
 package de.comahe.i18n4k.strings
 
 import de.comahe.i18n4k.Locale
+import de.comahe.i18n4k.country
 import de.comahe.i18n4k.i18n4k
 import de.comahe.i18n4k.language
+import de.comahe.i18n4k.script
+import de.comahe.i18n4k.variant
 import kotlin.jvm.JvmOverloads
 import kotlin.math.abs
 import kotlin.math.max
@@ -41,32 +44,12 @@ data class LocalizedStringNumber @JvmOverloads constructor(
     companion object {
 
         /** the default number formatting (English style) */
-        private val defaultNumberFormattingInfo = NumberFormattingInfo(
-            fractionSign = ".",
-            groupingSign = ",",
-            groupIntegerSize = 3,
-            groupFractionSize = 0,
-            plusSign = "+",
-            minusSign = "-",
-            exponential = "E",
-            infinity = "∞",
-            nan = "NaN",
-        )
+        private val defaultNumberFormattingInfo =
+            NumberFormattingInfoData.perLocaleId.getValue("en")
 
-        /** [NumberFormattingInfo] pre locale ID */
-        val numberFormattingInfoPerLocaleId = mutableMapOf(
-            "de" to NumberFormattingInfo(
-                fractionSign = ",",
-                groupingSign = ".",
-                groupIntegerSize = 3,
-                groupFractionSize = 0,
-                plusSign = "+",
-                minusSign = "-",
-                exponential = "E",
-                infinity = "∞",
-                nan = "NaN",
-            )
-        )
+        /** [NumberFormattingInfo] per locale ID */
+        val numberFormattingInfoPerLocaleId =
+            NumberFormattingInfoData.perLocaleId.toMutableMap()
 
         /**
          * Formats a number using the given parameters
@@ -117,9 +100,9 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             if (!startsWithPlusOrMinus
                 && exponentialSignIndex < 0
                 && fractionSignIndex < 0
-                && (f.groupIntegerSize <= 0 || b.length < f.groupIntegerSize)
+                && (f.groupIntegerSizes.isEmpty() || b.length <= f.groupIntegerSizes[0])
             )
-                return b.toString()
+                return localizeDigits(b, f)
 
             if (exponentialSignIndex >= 0) {
                 b.setRange(exponentialSignIndex, exponentialSignIndex + 1, f.exponential)
@@ -137,21 +120,36 @@ data class LocalizedStringNumber @JvmOverloads constructor(
                 b.setRange(fractionSignIndex, fractionSignIndex + 1, f.fractionSign)
                 if (exponentialSignIndex >= 0)
                     exponentialSignIndex += f.fractionSign.length - 1
-                if (f.groupFractionSize > 0) {
-                    var idx = fractionSignIndex + f.fractionSign.length + f.groupFractionSize
-                    while (idx < b.length && (exponentialSignIndex < 0 || idx < exponentialSignIndex)) {
-                        b.insert(idx, f.groupingSign)
-                        idx += f.groupingSign.length + f.groupFractionSize
+                if (f.groupFractionSizes.isNotEmpty()) {
+                    var fractionEnd = if (exponentialSignIndex >= 0) exponentialSignIndex else b.length
+                    var left = fractionSignIndex + f.fractionSign.length
+                    var groupIndex = 0
+                    while (true) {
+                        val size = f.groupFractionSizes[minOf(groupIndex, f.groupFractionSizes.lastIndex)]
+                        val insertAt = left + size
+                        if (insertAt >= fractionEnd)
+                            break
+                        b.insert(insertAt, f.groupingSign)
+                        left = insertAt + f.groupingSign.length
+                        fractionEnd += f.groupingSign.length
+                        groupIndex++
                     }
                 }
             } else
                 fractionSignIndex = if (exponentialSignIndex >= 0) exponentialSignIndex else b.length
 
-            if (f.groupIntegerSize > 0) {
-                var idx = fractionSignIndex - f.groupIntegerSize
-                while (if (startsWithPlusOrMinus) idx > 1 else idx > 0) {
-                    b.insert(idx, f.groupingSign)
-                    idx -= f.groupIntegerSize
+            if (f.groupIntegerSizes.isNotEmpty()) {
+                val signPrefixLength = if (startsWithPlusOrMinus) 1 else 0
+                var right = fractionSignIndex
+                var groupIndex = 0
+                while (true) {
+                    val size = f.groupIntegerSizes[minOf(groupIndex, f.groupIntegerSizes.lastIndex)]
+                    val insertAt = right - size
+                    if (insertAt - signPrefixLength < f.minimumGroupingDigits)
+                        break
+                    b.insert(insertAt, f.groupingSign)
+                    right = insertAt
+                    groupIndex++
                 }
             }
             if (startsWithPlusOrMinus) {
@@ -160,14 +158,60 @@ data class LocalizedStringNumber @JvmOverloads constructor(
                 else if (b.startsWith("-") && f.minusSign != "-")
                     b.setRange(0, 1, f.minusSign)
             }
-            return b.toString()
+            return localizeDigits(b, f)
 
         }
 
-        /** Luck up the [NumberFormattingInfo] to be used for the given locale */
+        /** Look up the [NumberFormattingInfo] to be used for the given locale */
         fun getNumberFormattingInfo(locale: Locale?): NumberFormattingInfo {
-            val f = if (locale == null) null else numberFormattingInfoPerLocaleId[locale.language]
-            return f ?: defaultNumberFormattingInfo
+            if (locale == null)
+                return defaultNumberFormattingInfo
+            for (key in numberFormattingInfoKeys(locale)) {
+                val f = numberFormattingInfoPerLocaleId[key]
+                if (f != null)
+                    return f
+            }
+            return defaultNumberFormattingInfo
+        }
+
+        /** Candidate keys for [getNumberFormattingInfo], most specific first */
+        private fun numberFormattingInfoKeys(locale: Locale): List<String> {
+            val language = locale.language
+            val script = locale.script
+            val country = locale.country
+            val variant = locale.variant
+            val result = ArrayList<String>(8)
+            if (script.isNotEmpty() && country.isNotEmpty() && variant.isNotEmpty())
+                result.add("$language-$script-$country-$variant")
+            if (script.isNotEmpty() && country.isNotEmpty())
+                result.add("$language-$script-$country")
+            if (script.isNotEmpty() && variant.isNotEmpty())
+                result.add("$language-$script-$variant")
+            if (script.isNotEmpty())
+                result.add("$language-$script")
+            if (country.isNotEmpty() && variant.isNotEmpty())
+                result.add("$language-$country-$variant")
+            if (country.isNotEmpty())
+                result.add("$language-$country")
+            if (variant.isNotEmpty())
+                result.add("$language-$variant")
+            result.add(language)
+            return result
+        }
+
+        /** Replaces ASCII digits with the digits of the locale */
+        private fun localizeDigits(text: StringBuilder, f: NumberFormattingInfo): String {
+            if (f.digits == "0123456789")
+                return text.toString()
+            val digitStrings = f.digitStrings
+            val result = StringBuilder(text.length)
+            for (c in text) {
+                if (c in '0'..'9')
+                    result.append(digitStrings[c - '0'])
+                else
+                    result.append(c)
+            }
+            return result.toString()
         }
 
         /**
@@ -322,7 +366,7 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             @Suppress("NAME_SHADOWING") var meters = meters
             @Suppress("NAME_SHADOWING") var unitValue = unitValue
 
-            getSpecialDoubleValuesString(meters)?.let { return SimpleLocalizedString(it) }
+            getSpecialDoubleValuesLocalizedString(meters)?.let { return it }
 
             unitValue = abs(unitValue)
             var unit = "m"
@@ -370,7 +414,7 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             @Suppress("NAME_SHADOWING") var grams = grams
             @Suppress("NAME_SHADOWING") var unitValue = unitValue
 
-            getSpecialDoubleValuesString(grams)?.let { return SimpleLocalizedString(it) }
+            getSpecialDoubleValuesLocalizedString(grams)?.let { return it }
 
             unitValue = abs(unitValue)
             var unit = "g"
@@ -426,7 +470,7 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             @Suppress("NAME_SHADOWING") var squareMeters = squareMeters
             @Suppress("NAME_SHADOWING") var unitValue = unitValue
 
-            getSpecialDoubleValuesString(squareMeters)?.let { return SimpleLocalizedString(it) }
+            getSpecialDoubleValuesLocalizedString(squareMeters)?.let { return it }
 
             unitValue = abs(unitValue)
             var unit = "m²"
@@ -453,7 +497,7 @@ data class LocalizedStringNumber @JvmOverloads constructor(
         fun getFormattedTimeSpan(durationInSeconds: Double): LocalizedString {
             @Suppress("NAME_SHADOWING") var durationInSeconds = durationInSeconds
 
-            getSpecialDoubleValuesString(durationInSeconds)?.let { return SimpleLocalizedString(it) }
+            getSpecialDoubleValuesLocalizedString(durationInSeconds)?.let { return it }
 
             var sign = ""
             if (durationInSeconds < 0.0) {
@@ -506,35 +550,75 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             return SimpleLocalizedString(sb.toString())
         }
 
-        private fun getSpecialDoubleValuesString(v: Double): String? {
-            if (v.isInfinite()) {
-                return if (v > 0) "\u221E" else "-\u221E"
-            }
-            return if (v.isNaN()) "NaN" else null
+        private fun getSpecialDoubleValuesLocalizedString(v: Double): LocalizedString? {
+            if (v.isNaN() || v.isInfinite())
+                return LocalizedStringNumber(v)
+            return null
         }
     }
 
     /** Hold information to format a number */
     class NumberFormattingInfo(
         /** Sign to separate integer part from the fraction part of the number */
-        val fractionSign: String,
+        val fractionSign: String = ".",
         /** Sign to separate large sequences of digits, e.g 123.456.790,12 */
-        val groupingSign: String,
-        /** Size of groups of the integer part. 0 for no grouping  */
-        val groupIntegerSize: Int,
-        /** Size of groups of the fraction part. 0 for no grouping  */
-        val groupFractionSize: Int,
+        val groupingSign: String = ",",
         /** Sign to indicate positive numbers  */
-        val plusSign: String,
+        val plusSign: String = "+",
         /** Sign to indicate negative numbers  */
-        val minusSign: String,
+        val minusSign: String = "-",
         /** Sign used to separate the power of 10 from the base  */
-        val exponential: String,
+        val exponential: String = "E",
         /** Sign for infinity */
-        val infinity: String,
+        val infinity: String = "\u221e",
         /** Sign for not-a-number */
-        val nan: String,
-    )
+        val nan: String = "NaN",
+        /** Sizes of groups of the integer part, from right to left. Empty for no grouping */
+        val groupIntegerSizes: List<Int> = listOf(3),
+        /** Sizes of groups of the fraction part, from the fraction sign to the right. Empty for no grouping */
+        val groupFractionSizes: List<Int> = emptyList(),
+        /** Minimum number of digits in the leading integer group before a grouping sign is inserted */
+        val minimumGroupingDigits: Int = 1,
+        /** Digits for 0-9. Must contain exactly 10 Unicode code points */
+        val digits: String = "0123456789",
+    ) {
+        /** The [digits] split into single code points */
+        internal val digitStrings: List<String> = splitDigitStrings(digits)
+
+        init {
+            require(groupIntegerSizes.all { it > 0 }) {
+                "groupIntegerSizes must only contain positive values: $groupIntegerSizes"
+            }
+            require(groupFractionSizes.all { it > 0 }) {
+                "groupFractionSizes must only contain positive values: $groupFractionSizes"
+            }
+            require(minimumGroupingDigits >= 1) {
+                "minimumGroupingDigits must be at least 1: $minimumGroupingDigits"
+            }
+            require(digitStrings.size == 10) {
+                "digits must contain exactly 10 code points: $digits"
+            }
+        }
+    }
+}
+
+private fun splitDigitStrings(digits: String): List<String> {
+    val result = ArrayList<String>(10)
+    var index = 0
+    while (index < digits.length) {
+        val char = digits[index]
+        if (char.isHighSurrogate()
+            && index + 1 < digits.length
+            && digits[index + 1].isLowSurrogate()
+        ) {
+            result.add(digits.substring(index, index + 2))
+            index += 2
+        } else {
+            result.add(char.toString())
+            index++
+        }
+    }
+    return result
 }
 
 /**

@@ -219,8 +219,7 @@ class LocalizedStringNumberTest {
             NumberFormattingInfo(
                 fractionSign = ",",
                 groupingSign = ".",
-                groupIntegerSize = 3,
-                groupFractionSize = 0,
+                groupIntegerSizes = listOf(3),
                 plusSign = "+",
                 minusSign = "−",
                 exponential = "×10^",
@@ -263,8 +262,7 @@ class LocalizedStringNumberTest {
             NumberFormattingInfo(
                 fractionSign = ",",
                 groupingSign = ".",
-                groupIntegerSize = 3,
-                groupFractionSize = 0,
+                groupIntegerSizes = listOf(3),
                 plusSign = "+",
                 minusSign = "−",
                 exponential = "×10^",
@@ -286,8 +284,7 @@ class LocalizedStringNumberTest {
             NumberFormattingInfo(
                 fractionSign = ".",
                 groupingSign = ",",
-                groupIntegerSize = 3,
-                groupFractionSize = 0,
+                groupIntegerSizes = listOf(3),
                 plusSign = "-",
                 minusSign = "−",
                 exponential = "E",
@@ -307,8 +304,7 @@ class LocalizedStringNumberTest {
             NumberFormattingInfo(
                 fractionSign = ",",
                 groupingSign = "'",
-                groupIntegerSize = 3,
-                groupFractionSize = 0,
+                groupIntegerSizes = listOf(3),
                 plusSign = "+",
                 minusSign = "−",
                 exponential = "E",
@@ -328,8 +324,8 @@ class LocalizedStringNumberTest {
             NumberFormattingInfo(
                 fractionSign = ".",
                 groupingSign = "'",
-                groupIntegerSize = 0,
-                groupFractionSize = 3,
+                groupIntegerSizes = emptyList(),
+                groupFractionSizes = listOf(3),
                 plusSign = "+",
                 minusSign = "-",
                 exponential = "E",
@@ -343,14 +339,34 @@ class LocalizedStringNumberTest {
     }
 
     @Test
+    fun formatCustomVariableFractionGroupingTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = ".",
+                groupingSign = "'",
+                groupIntegerSizes = emptyList(),
+                plusSign = "+",
+                minusSign = "-",
+                exponential = "E",
+                infinity = "∞",
+                nan = "NaN",
+                groupFractionSizes = listOf(3, 2),
+            )
+        ) {
+            assertEquals("1.234'56'78'9", LocalizedStringNumber(1.23456789, 8, true).toString())
+        }
+    }
+
+    @Test
     fun formatCustomMultiCharacterSignsTest() {
         withNumberFormattingInfo(
             "xx",
             NumberFormattingInfo(
                 fractionSign = "::",
                 groupingSign = "__",
-                groupIntegerSize = 3,
-                groupFractionSize = 3,
+                groupIntegerSizes = listOf(3),
+                groupFractionSizes = listOf(3),
                 plusSign = "**",
                 minusSign = "−−",
                 exponential = "×10^",
