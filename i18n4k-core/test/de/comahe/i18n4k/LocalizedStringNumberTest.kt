@@ -3,6 +3,7 @@ package de.comahe.i18n4k
 import de.comahe.i18n4k.config.I18n4kConfigDefault
 import de.comahe.i18n4k.strings.LocalizedStringNumber
 import de.comahe.i18n4k.strings.LocalizedStringNumber.Companion.getFormattedArea
+import de.comahe.i18n4k.strings.LocalizedStringNumber.NumberFormattingInfo
 import de.comahe.i18n4k.strings.LocalizedStringNumber.Companion.getFormattedLength
 import de.comahe.i18n4k.strings.LocalizedStringNumber.Companion.getFormattedTimeSpan
 import de.comahe.i18n4k.strings.LocalizedStringNumber.Companion.getFormattedWeight
@@ -19,6 +20,21 @@ class LocalizedStringNumberTest {
         i18n4k = i18n4kConfig
         i18n4kConfig.restoreDefaultSettings()
         i18n4kConfig.locale = createLocale("en")
+    }
+
+    /** Runs [block] with a custom [NumberFormattingInfo] registered for [localeId]. */
+    private fun withNumberFormattingInfo(
+        localeId: String,
+        formattingInfo: NumberFormattingInfo,
+        block: () -> Unit
+    ) {
+        LocalizedStringNumber.numberFormattingInfoPerLocaleId[localeId] = formattingInfo
+        try {
+            i18n4kConfig.locale = createLocale(localeId)
+            block()
+        } finally {
+            LocalizedStringNumber.numberFormattingInfoPerLocaleId.remove(localeId)
+        }
     }
 
 
@@ -158,11 +174,11 @@ class LocalizedStringNumberTest {
         assertEquals("-123.456789123456", LocalizedStringNumber(-123.456_789_123_456).toString())
         assertEquals("-0.123456789123456", LocalizedStringNumber(-0.123_456_789_123_456).toString())
 
-        // Exponent notation (1.2e15) currently not supported
-        assertEquals("1.23456789e23", LocalizedStringNumber(1234.56789e20).toString())
-        assertEquals("1.23456789e23", LocalizedStringNumber(1234.56789e20, 2).toString())
-        assertEquals("1.23456789e23", LocalizedStringNumber(1234.56789e20, -2).toString())
-        assertEquals("1.23456789e23", LocalizedStringNumber(1234.56789e20, 0).toString())
+        // Exponent notation (1.2e15)
+        assertEquals("1.23456789E23", LocalizedStringNumber(1234.56789e20).toString())
+        assertEquals("1.23456789E23", LocalizedStringNumber(1234.56789e20, 2).toString())
+        assertEquals("1.23456789E23", LocalizedStringNumber(1234.56789e20, -2).toString())
+        assertEquals("1.23456789E23", LocalizedStringNumber(1234.56789e20, 0).toString())
     }
 
     @Test
@@ -170,6 +186,209 @@ class LocalizedStringNumberTest {
         i18n4kConfig.locale = createLocale("de")
 
         assertEquals("123.456,789", LocalizedStringNumber(123_456.789).toString())
+    }
+
+    @Test
+    fun formatSpecialValuesTest() {
+        assertEquals("NaN", LocalizedStringNumber(Double.NaN).toString())
+        assertEquals("NaN", LocalizedStringNumber(Double.NaN, 2, true).toString())
+        assertEquals("NaN", LocalizedStringNumber(Float.NaN).toString())
+        assertEquals("NaN", LocalizedStringNumber(Float.NaN, 2, true).toString())
+
+        assertEquals("∞", LocalizedStringNumber(Double.POSITIVE_INFINITY).toString())
+        assertEquals("∞", LocalizedStringNumber(Double.POSITIVE_INFINITY, 2, true).toString())
+        assertEquals("∞", LocalizedStringNumber(Float.POSITIVE_INFINITY).toString())
+        assertEquals("∞", LocalizedStringNumber(Float.POSITIVE_INFINITY, 2, true).toString())
+
+        assertEquals("-∞", LocalizedStringNumber(Double.NEGATIVE_INFINITY).toString())
+        assertEquals("-∞", LocalizedStringNumber(Double.NEGATIVE_INFINITY, 2, true).toString())
+        assertEquals("-∞", LocalizedStringNumber(Float.NEGATIVE_INFINITY).toString())
+        assertEquals("-∞", LocalizedStringNumber(Float.NEGATIVE_INFINITY, 2, true).toString())
+
+        // special values are not localized by the "de" locale
+        i18n4kConfig.locale = createLocale("de")
+        assertEquals("NaN", LocalizedStringNumber(Double.NaN).toString())
+        assertEquals("∞", LocalizedStringNumber(Double.POSITIVE_INFINITY).toString())
+        assertEquals("-∞", LocalizedStringNumber(Double.NEGATIVE_INFINITY).toString())
+    }
+
+    @Test
+    fun formatSpecialValuesCustomTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = ",",
+                groupingSign = ".",
+                groupIntegerSize = 3,
+                groupFractionSize = 0,
+                plusSign = "+",
+                minusSign = "−",
+                exponential = "×10^",
+                infinity = "unendlich",
+                nan = "keine Zahl",
+            )
+        ) {
+            assertEquals("keine Zahl", LocalizedStringNumber(Double.NaN).toString())
+            assertEquals("keine Zahl", LocalizedStringNumber(Float.NaN).toString())
+            assertEquals("unendlich", LocalizedStringNumber(Double.POSITIVE_INFINITY).toString())
+            assertEquals("unendlich", LocalizedStringNumber(Float.POSITIVE_INFINITY).toString())
+            assertEquals("−unendlich", LocalizedStringNumber(Double.NEGATIVE_INFINITY).toString())
+            assertEquals("−unendlich", LocalizedStringNumber(Float.NEGATIVE_INFINITY).toString())
+        }
+    }
+
+    @Test
+    fun formatExponentTest() {
+        assertEquals("1E20", LocalizedStringNumber(1e20).toString())
+        assertEquals("1E20", LocalizedStringNumber(1e20, 2).toString())
+        assertEquals("1E20", LocalizedStringNumber(1e20, -2).toString())
+        assertEquals("1E20", LocalizedStringNumber(1e20, 0).toString())
+        assertEquals("1.5E20", LocalizedStringNumber(1.5e20).toString())
+
+        assertEquals("-1E20", LocalizedStringNumber(-1e20).toString())
+        assertEquals("1E-20", LocalizedStringNumber(1e-20).toString())
+        assertEquals("-1E-20", LocalizedStringNumber(-1e-20).toString())
+        assertEquals("1.5E-20", LocalizedStringNumber(1.5e-20).toString())
+
+        i18n4kConfig.locale = createLocale("de")
+        assertEquals("1,23456789E23", LocalizedStringNumber(1234.56789e20).toString())
+        assertEquals("1E20", LocalizedStringNumber(1e20).toString())
+        assertEquals("-1E-20", LocalizedStringNumber(-1e-20).toString())
+    }
+
+    @Test
+    fun formatExponentCustomSignsTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = ",",
+                groupingSign = ".",
+                groupIntegerSize = 3,
+                groupFractionSize = 0,
+                plusSign = "+",
+                minusSign = "−",
+                exponential = "×10^",
+                infinity = "∞",
+                nan = "NaN",
+            )
+        ) {
+            assertEquals("1,5", LocalizedStringNumber(1.5).toString())
+            assertEquals("−1,5", LocalizedStringNumber(-1.5).toString())
+            assertEquals("1,5×10^20", LocalizedStringNumber(1.5e20).toString())
+            assertEquals("−1,5×10^−20", LocalizedStringNumber(-1.5e-20).toString())
+        }
+    }
+
+    @Test
+    fun formatMinusSignIsIndependentOfPlusSignTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = ".",
+                groupingSign = ",",
+                groupIntegerSize = 3,
+                groupFractionSize = 0,
+                plusSign = "-",
+                minusSign = "−",
+                exponential = "E",
+                infinity = "∞",
+                nan = "NaN",
+            )
+        ) {
+            assertEquals("−1,234.5", LocalizedStringNumber(-1234.5).toString())
+            assertEquals("−1.5E−20", LocalizedStringNumber(-1.5e-20).toString())
+        }
+    }
+
+    @Test
+    fun formatCustomGroupingTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = ",",
+                groupingSign = "'",
+                groupIntegerSize = 3,
+                groupFractionSize = 0,
+                plusSign = "+",
+                minusSign = "−",
+                exponential = "E",
+                infinity = "∞",
+                nan = "NaN",
+            )
+        ) {
+            assertEquals("1'234'567,89", LocalizedStringNumber(1_234_567.89, 2).toString())
+            assertEquals("−1'234'567,89", LocalizedStringNumber(-1_234_567.89, 2).toString())
+        }
+    }
+
+    @Test
+    fun formatCustomFractionGroupingTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = ".",
+                groupingSign = "'",
+                groupIntegerSize = 0,
+                groupFractionSize = 3,
+                plusSign = "+",
+                minusSign = "-",
+                exponential = "E",
+                infinity = "∞",
+                nan = "NaN",
+            )
+        ) {
+            assertEquals("1.234'567'89", LocalizedStringNumber(1.23456789, 8, true).toString())
+            assertEquals("1234.567'8", LocalizedStringNumber(1234.5678, 4, true).toString())
+        }
+    }
+
+    @Test
+    fun formatCustomMultiCharacterSignsTest() {
+        withNumberFormattingInfo(
+            "xx",
+            NumberFormattingInfo(
+                fractionSign = "::",
+                groupingSign = "__",
+                groupIntegerSize = 3,
+                groupFractionSize = 3,
+                plusSign = "**",
+                minusSign = "−−",
+                exponential = "×10^",
+                infinity = "∞",
+                nan = "NaN",
+            )
+        ) {
+            // fraction and integer grouping, multi-character fraction sign
+            assertEquals(
+                "1__234__567::123__456__789",
+                LocalizedStringNumber(1_234_567.123456789, 9, true).toString()
+            )
+            assertEquals(
+                "1::234__567__89",
+                LocalizedStringNumber(1.23456789, 8, true).toString()
+            )
+            assertEquals(
+                "1__234::567__8",
+                LocalizedStringNumber(1234.5678, 4, true).toString()
+            )
+            assertEquals("1__234::5", LocalizedStringNumber(1234.5).toString())
+            assertEquals("−−1__234::5", LocalizedStringNumber(-1234.5).toString())
+            assertEquals("1__000__000", LocalizedStringNumber(1_000_000.0, 0).toString())
+            assertEquals("−−1__000__000", LocalizedStringNumber(-1_000_000.0, 0).toString())
+
+            // multi-character exponential and minus sign
+            assertEquals(
+                "1::234__567×10^20",
+                LocalizedStringNumber(1.234567e20, 6, true).toString()
+            )
+            assertEquals("1×10^20", LocalizedStringNumber(1e20).toString())
+            assertEquals("−−1::5×10^−−20", LocalizedStringNumber(-1.5e-20).toString())
+
+            // special values
+            assertEquals("∞", LocalizedStringNumber(Double.POSITIVE_INFINITY).toString())
+            assertEquals("−−∞", LocalizedStringNumber(Double.NEGATIVE_INFINITY).toString())
+            assertEquals("NaN", LocalizedStringNumber(Double.NaN).toString())
+        }
     }
 
     @Test

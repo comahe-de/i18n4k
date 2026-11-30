@@ -2,9 +2,15 @@
 
 package de.comahe.i18n4k.strings
 
-import de.comahe.i18n4k.*
+import de.comahe.i18n4k.Locale
+import de.comahe.i18n4k.i18n4k
+import de.comahe.i18n4k.language
 import kotlin.jvm.JvmOverloads
-import kotlin.math.*
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.pow
+import kotlin.math.round
+import kotlin.math.roundToLong
 
 /** Provies locale specific formatting of numbers. e.g. "12.345,67" */
 @Suppress("MemberVisibilityCanBePrivate")
@@ -36,19 +42,29 @@ data class LocalizedStringNumber @JvmOverloads constructor(
 
         /** the default number formatting (English style) */
         private val defaultNumberFormattingInfo = NumberFormattingInfo(
-            fractionSign = '.',
-            groupingSign = ',',
+            fractionSign = ".",
+            groupingSign = ",",
             groupIntegerSize = 3,
-            groupFractionSize = 0
+            groupFractionSize = 0,
+            plusSign = "+",
+            minusSign = "-",
+            exponential = "E",
+            infinity = "∞",
+            nan = "NaN",
         )
 
         /** [NumberFormattingInfo] pre locale ID */
         val numberFormattingInfoPerLocaleId = mutableMapOf(
             "de" to NumberFormattingInfo(
-                fractionSign = ',',
-                groupingSign = '.',
+                fractionSign = ",",
+                groupingSign = ".",
                 groupIntegerSize = 3,
-                groupFractionSize = 0
+                groupFractionSize = 0,
+                plusSign = "+",
+                minusSign = "-",
+                exponential = "E",
+                infinity = "∞",
+                nan = "NaN",
             )
         )
 
@@ -70,6 +86,22 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             tailingFractionZeros: Boolean,
             locale: Locale
         ): CharSequence {
+
+            val f = getNumberFormattingInfo(locale)
+
+            if (number is Double) {
+                if (number.isNaN())
+                    return f.nan
+                if (number.isInfinite())
+                    return if (number < 0) f.minusSign + f.infinity else f.infinity
+            }
+            if (number is Float) {
+                if (number.isNaN())
+                    return f.nan
+                if (number.isInfinite())
+                    return if (number < 0) f.minusSign + f.infinity else f.infinity
+            }
+
             val b: StringBuilder = when (precision) {
                 Int.MAX_VALUE -> doubleToString(number.toDouble())
                 else -> roundToString(number.toDouble(), precision)
@@ -77,25 +109,43 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             if (!tailingFractionZeros)
                 removeTailingZeros(b)
 
-            val f = getNumberFormattingInfo(locale)
 
             var fractionSignIndex = b.indexOf(".")
-            if (fractionSignIndex < 0 && (f.groupIntegerSize <= 0 || b.length < f.groupIntegerSize))
-                return b.toString()
-
+            var exponentialSignIndex = max(b.indexOf("e"), b.indexOf("E"))
             val startsWithPlusOrMinus = b[0] == '+' || b[0] == '-'
 
+            if (!startsWithPlusOrMinus
+                && exponentialSignIndex < 0
+                && fractionSignIndex < 0
+                && (f.groupIntegerSize <= 0 || b.length < f.groupIntegerSize)
+            )
+                return b.toString()
+
+            if (exponentialSignIndex >= 0) {
+                b.setRange(exponentialSignIndex, exponentialSignIndex + 1, f.exponential)
+                val exponentSignIndex = exponentialSignIndex + f.exponential.length
+                if (exponentSignIndex < b.length) {
+                    if (b[exponentSignIndex] == '+' && f.plusSign != "+")
+                        b.setRange(exponentSignIndex, exponentSignIndex + 1, f.plusSign)
+                    else if (b[exponentSignIndex] == '-' && f.minusSign != "-")
+                        b.setRange(exponentSignIndex, exponentSignIndex + 1, f.minusSign)
+                }
+            }
+
+
             if (fractionSignIndex >= 0) {
-                b[fractionSignIndex] = f.fractionSign
+                b.setRange(fractionSignIndex, fractionSignIndex + 1, f.fractionSign)
+                if (exponentialSignIndex >= 0)
+                    exponentialSignIndex += f.fractionSign.length - 1
                 if (f.groupFractionSize > 0) {
-                    var idx = fractionSignIndex + 1 + f.groupFractionSize
-                    while (idx < b.length) {
+                    var idx = fractionSignIndex + f.fractionSign.length + f.groupFractionSize
+                    while (idx < b.length && (exponentialSignIndex < 0 || idx < exponentialSignIndex)) {
                         b.insert(idx, f.groupingSign)
-                        idx += 1 + f.groupFractionSize
+                        idx += f.groupingSign.length + f.groupFractionSize
                     }
                 }
             } else
-                fractionSignIndex = b.length
+                fractionSignIndex = if (exponentialSignIndex >= 0) exponentialSignIndex else b.length
 
             if (f.groupIntegerSize > 0) {
                 var idx = fractionSignIndex - f.groupIntegerSize
@@ -103,6 +153,12 @@ data class LocalizedStringNumber @JvmOverloads constructor(
                     b.insert(idx, f.groupingSign)
                     idx -= f.groupIntegerSize
                 }
+            }
+            if (startsWithPlusOrMinus) {
+                if (b.startsWith("+") && f.plusSign != "+")
+                    b.setRange(0, 1, f.plusSign)
+                else if (b.startsWith("-") && f.minusSign != "-")
+                    b.setRange(0, 1, f.minusSign)
             }
             return b.toString()
 
@@ -207,18 +263,19 @@ data class LocalizedStringNumber @JvmOverloads constructor(
             if (fractionSignIndex < 0)
                 return
 
-            //remove tailing zeros
-            for (i in text.length - 1 downTo fractionSignIndex) {
-                val digit = text[i]
-                if (digit == '.') {// *.0
-                    text.setLength(i)
-                    break
-                }
-                if (digit != '0') {// *.*0
-                    text.setLength(i + 1)
-                    break
-                }
-            }
+            // The fraction ends before the exponent, the exponent must be preserved
+            val exponentialSignIndex = max(text.indexOf("e"), text.indexOf("E"))
+            val fractionEnd = if (exponentialSignIndex >= 0) exponentialSignIndex else text.length
+            if (fractionSignIndex >= fractionEnd)
+                return
+
+            var newFractionEnd = fractionEnd
+            while (newFractionEnd > fractionSignIndex + 1 && text[newFractionEnd - 1] == '0')
+                newFractionEnd--
+            if (newFractionEnd == fractionSignIndex + 1)
+                newFractionEnd = fractionSignIndex // remove the fraction sign as well
+            if (newFractionEnd < fractionEnd)
+                text.setRange(newFractionEnd, fractionEnd, "")
         }
 
         /** lower case and not "+"-signs */
@@ -460,13 +517,23 @@ data class LocalizedStringNumber @JvmOverloads constructor(
     /** Hold information to format a number */
     class NumberFormattingInfo(
         /** Sign to separate integer part from the fraction part of the number */
-        val fractionSign: Char,
+        val fractionSign: String,
         /** Sign to separate large sequences of digits, e.g 123.456.790,12 */
-        val groupingSign: Char,
+        val groupingSign: String,
         /** Size of groups of the integer part. 0 for no grouping  */
         val groupIntegerSize: Int,
         /** Size of groups of the fraction part. 0 for no grouping  */
-        val groupFractionSize: Int
+        val groupFractionSize: Int,
+        /** Sign to indicate positive numbers  */
+        val plusSign: String,
+        /** Sign to indicate negative numbers  */
+        val minusSign: String,
+        /** Sign used to separate the power of 10 from the base  */
+        val exponential: String,
+        /** Sign for infinity */
+        val infinity: String,
+        /** Sign for not-a-number */
+        val nan: String,
     )
 }
 
