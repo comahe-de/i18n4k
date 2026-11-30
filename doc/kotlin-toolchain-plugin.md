@@ -37,7 +37,7 @@ The outputs are declared in the plugin's `plugin.yaml` under
 
 * Kotlin Toolchain **0.14.1** (the version pinned by `kotlin`/`kotlin.bat` in
   this repository).
-* `i18n4k-core` and `i18n4k-generator` **0.11.2** or newer.
+* `i18n4k-core` and `i18n4k-generator` **0.12.0-SNAPSHOT** or newer.
 
 ## Sharing the plugin
 
@@ -85,11 +85,11 @@ settings:
 
 dependencies:
   # Core logic, published as a normal JVM library.
-  - de.comahe.i18n4k:i18n4k-generator:0.11.2
+  - de.comahe.i18n4k:i18n4k-generator:0.12.0-SNAPSHOT
   # Types used in the task-action signature (MessageFormatter, forLocaleTag).
   # i18n4k-generator declares i18n4k-core with runtime scope only, so it has to
   # be added explicitly for compilation.
-  - de.comahe.i18n4k:i18n4k-core-jvm:0.11.2
+  - de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT
   - org.slf4j:slf4j-api:2.0.17
 ```
 
@@ -160,7 +160,7 @@ settings:
       version: 17
 
 dependencies:
-  - de.comahe.i18n4k:i18n4k-core-jvm:0.11.2
+  - de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT
 ```
 
 For a Kotlin Multiplatform module use `de.comahe.i18n4k:i18n4k-core` (without the

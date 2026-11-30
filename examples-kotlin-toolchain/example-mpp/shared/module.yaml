@@ -40,4 +40,4 @@ settings@js:
 
 dependencies:
   # `exported` so that the app modules see MessageBundle/Locale from i18n4k-core.
-  - de.comahe.i18n4k:i18n4k-core:0.11.2: exported
+  - de.comahe.i18n4k:i18n4k-core:0.12.0-SNAPSHOT: exported

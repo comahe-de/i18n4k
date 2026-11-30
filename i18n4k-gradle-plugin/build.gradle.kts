@@ -22,7 +22,7 @@ plugins {
 }
 
 group = "de.comahe.i18n4k"
-version = "0.11.2"
+version = "0.12.0-SNAPSHOT"
 
 repositories {
     mavenLocal()
@@ -35,8 +35,8 @@ dependencies {
     implementation(kotlin("stdlib-jdk8"))
 
     // Built by the Kotlin Toolchain and published to Maven Local beforehand.
-    implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.11.2")
-    implementation("de.comahe.i18n4k:i18n4k-generator:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT")
+    implementation("de.comahe.i18n4k:i18n4k-generator:0.12.0-SNAPSHOT")
 
     compileOnly(gradleApi())
     compileOnly(libs.kotlinGradlePlugin)

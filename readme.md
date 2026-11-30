@@ -18,7 +18,7 @@ _Internationalization for Kotlin_
 
 **Home:** [github.com/comahe-de/i18n4k](https://github.com/comahe-de/i18n4k)
 
-**Lastest release version:** 0.11.2
+**Lastest release version:** 0.12.0-SNAPSHOT
 
 **Table of contents**
 
@@ -112,7 +112,7 @@ repositories {
 ```kotlin
 val commonMain by getting {
     dependencies {
-        implementation("de.comahe.i18n4k:i18n4k-core:0.11.2")
+        implementation("de.comahe.i18n4k:i18n4k-core:0.12.0-SNAPSHOT")
     }
 }
 ```
@@ -121,7 +121,7 @@ val commonMain by getting {
 
 ```kotlin
 dependencies {
-    implementation("de.comahe.i18n4k:i18n4k-core-js:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-js:0.12.0-SNAPSHOT")
 }
 ```
 
@@ -129,7 +129,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT")
 }
 ```
 
@@ -137,7 +137,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("de.comahe.i18n4k:i18n4k-core-android:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-android:0.12.0-SNAPSHOT")
 }
 ```
 
@@ -147,7 +147,7 @@ Apply the plugin "de.comahe.i18n4k", e.g:
 
 ```kotlin
 plugins {
-    id("de.comahe.i18n4k") version "0.11.2"
+    id("de.comahe.i18n4k") version "0.12.0-SNAPSHOT"
 }
 ```
 
@@ -487,7 +487,7 @@ very welcome.
 
 [badge-apache2.0]:https://img.shields.io/badge/License-Apache/2.0-blue.svg?style=flat
 
-[badge-version]:https://img.shields.io/badge/version-0.11.2-blueviolet?style=flat
+[badge-version]:https://img.shields.io/badge/version-0.12.0-SNAPSHOT-blueviolet?style=flat
 
 [badge-maven]:https://img.shields.io/badge/Maven-Central-6262EC?style=flat
 

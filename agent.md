@@ -6,7 +6,7 @@ put details in [`doc-dev/`](doc-dev/) and load the matching skill when needed.
 ## What this repository is
 
 **i18n4k** — multiplatform (JVM, Android, JS, Wasm, native) internationalization library and code
-generator for Kotlin. Group `de.comahe.i18n4k`, version `0.11.2`.
+generator for Kotlin. Group `de.comahe.i18n4k`, version `0.12.0-SNAPSHOT`.
 
 | Directory | Build | Content |
 |---|---|---|
@@ -98,7 +98,7 @@ Apple binaries/tests still require macOS; `run_checks.yml` covers that host.
 - `-m` with local dependencies requires `--transitive` or `--non-transitive`.
 - The nested Gradle plugin build resolves `i18n4k-core-jvm` / `i18n4k-generator` from Maven
   Local: run `./kotlin publish mavenLocal` first.
-- The Kotlin Toolchain example is a standalone project too. It consumes the published 0.11.2
+- The Kotlin Toolchain example is a standalone project too. It consumes the published 0.12.0-SNAPSHOT
   artifacts (Maven Local first, then Maven Central); run `./kotlin publish mavenLocal` in the
   repository root before building it against the current sources.
 - Kotlin Toolchain native apps (`windows/app`, `linux/app`, `macos/app`) default to a top-level

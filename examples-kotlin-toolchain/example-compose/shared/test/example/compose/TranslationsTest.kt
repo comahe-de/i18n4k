@@ -29,7 +29,7 @@ class TranslationsTest {
 
     @Test
     fun allLocalesAreInlined() {
-        assertEquals(6, MyMessages.locales.size)
+        assertEquals(10, MyMessages.locales.size)
     }
 
     @Test
@@ -48,6 +48,18 @@ class TranslationsTest {
 
         config.locale = forLocaleTag("nl")
         assertEquals("Hallo, Kotlin!", MyMessages.sayHello("Kotlin"))
+
+        config.locale = forLocaleTag("hi")
+        assertEquals("नमस्ते, Kotlin!", MyMessages.sayHello("Kotlin"))
+
+        config.locale = forLocaleTag("bn")
+        assertEquals("নমস্কার, Kotlin!", MyMessages.sayHello("Kotlin"))
+
+        config.locale = forLocaleTag("ar_EG")
+        assertEquals("مرحبًا، Kotlin!", MyMessages.sayHello("Kotlin"))
+
+        config.locale = forLocaleTag("fa")
+        assertEquals("سلام، Kotlin!", MyMessages.sayHello("Kotlin"))
 
         config.locale = forLocaleTag("en_US_texas")
         assertEquals("Howdy, Kotlin!", MyMessages.sayHello("Kotlin"))
@@ -88,5 +100,18 @@ class TranslationsTest {
         assertEquals("Gegenstand auswählen:", Actions.select_thing())
         assertEquals("Sonne", Things.sun.toString())
         assertEquals("f", Things.sun.getAttribute("gender"))
+    }
+
+    @Test
+    fun newLocalesUseInlineTranslationsAndAttributes() {
+        config.locale = forLocaleTag("ar_EG")
+        assertEquals("اختر العنصر:", Actions.select_thing())
+        assertEquals("الشمس", Things.sun.toString())
+        assertEquals("f", Things.sun.getAttribute("gender"))
+
+        config.locale = forLocaleTag("hi")
+        assertEquals("वस्तु चुनें:", Actions.select_thing())
+        assertEquals("सूरज", Things.sun.toString())
+        assertEquals("m", Things.sun.getAttribute("gender"))
     }
 }

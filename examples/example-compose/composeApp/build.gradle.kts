@@ -14,7 +14,12 @@ plugins {
 
 i18n4k {
     sourceCodeLocales =
-        listOf("en", "en_US", "de", "de_x_attr_gender", "de_x_attr_decl_genitive", "en_x_attr_gender", "x_attr_emoji")
+        listOf(
+            "en", "en_US", "de", "hi", "bn", "ar_EG", "fa",
+            "de_x_attr_gender", "de_x_attr_decl_genitive", "en_x_attr_gender",
+            "hi_x_attr_gender", "bn_x_attr_gender", "ar_EG_x_attr_gender", "fa_x_attr_gender",
+            "x_attr_emoji"
+        )
     // Add "LS" as shortcut for LocalizedString class
     valueTypeMapping = mapOf("LS" to "de.comahe.i18n4k.strings.LocalizedString")
     // Create the resource files inside the compose resources folder for files
@@ -69,8 +74,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
 
-            implementation("de.comahe.i18n4k:i18n4k-core:0.11.2")
-            implementation("de.comahe.i18n4k:i18n4k-cldr-plural-rules:0.11.2")
+            implementation("de.comahe.i18n4k:i18n4k-core:0.12.0-SNAPSHOT")
+            implementation("de.comahe.i18n4k:i18n4k-cldr-plural-rules:0.12.0-SNAPSHOT")
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.compose.runtime)

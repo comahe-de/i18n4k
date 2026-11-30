@@ -1,13 +1,13 @@
 package example.compose
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -34,6 +34,7 @@ import de.comahe.i18n4k.config.I18n4kConfigImmutable
 import de.comahe.i18n4k.getDisplayNameInLocale
 import de.comahe.i18n4k.i18n4k
 import de.comahe.i18n4k.i18n4kInitCldrPluralRules
+import de.comahe.i18n4k.strings.LocalizedStringNumber
 import example.compose.resources.Res
 import example.compose.resources.compose_multiplatform
 import example.compose.resources.logo
@@ -83,7 +84,10 @@ private fun Header() {
 
 @Composable
 private fun LocaleSelection() {
-    Row {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         for (locale in MyMessages.locales) {
             Button(
                 colors = ButtonDefaults.buttonColors(
@@ -95,7 +99,6 @@ private fun LocaleSelection() {
             ) {
                 Text(locale.getDisplayNameInLocale())
             }
-            Spacer(modifier = Modifier.width(8.dp))
         }
     }
 }
@@ -165,5 +168,20 @@ private fun AppContent() {
         Text(Actions.shape_order(ordinalOfShape.toIntOrNull() ?: 0, selectedThing))
         Text(Actions.attr_value(selectedThing))
         Text(Actions.attr_select(selectedThing))
+
+        HorizontalDivider(thickness = 10.dp)
+        NumberFormattingDemo()
+    }
+}
+
+@Composable
+private fun NumberFormattingDemo() {
+    var numberText by remember { mutableStateOf("1234567890.123") }
+    val number = numberText.trim().toDoubleOrNull() ?: 0.0
+
+    Column {
+        Text("Number formatting")
+        TextField(numberText, onValueChange = { numberText = it })
+        Text(LocalizedStringNumber(number, 3).toString())
     }
 }

@@ -28,9 +28,9 @@ settings:
 
 dependencies:
   # The generator library contains all the logic.
-  - de.comahe.i18n4k:i18n4k-generator:0.11.2
+  - de.comahe.i18n4k:i18n4k-generator:0.12.0-SNAPSHOT
   # Types used in the task-action signature (MessageFormatter, forLocaleTag).
   # i18n4k-generator declares i18n4k-core with runtime scope only, so it has to
   # be added explicitly for compilation.
-  - de.comahe.i18n4k:i18n4k-core-jvm:0.11.2
+  - de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT
   - org.slf4j:slf4j-api:2.0.17

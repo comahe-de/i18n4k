@@ -6,7 +6,7 @@ version = "1.0.0-SNAPSHOT"
 
 plugins {
     kotlin("multiplatform") version "2.3.20"
-    id("de.comahe.i18n4k") version "0.11.2"
+    id("de.comahe.i18n4k") version "0.12.0-SNAPSHOT"
 }
 
 // ####################################
@@ -71,7 +71,7 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
-                implementation("de.comahe.i18n4k:i18n4k-core:0.11.2")
+                implementation("de.comahe.i18n4k:i18n4k-core:0.12.0-SNAPSHOT")
             }
         }
         val commonTest by getting {

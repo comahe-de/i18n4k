@@ -8,6 +8,7 @@ product:
   type: kmp/lib
   platforms: [ jvm, wasmJs, android, iosArm64, iosSimulatorArm64 ]
 
+
 plugins:
   i18n4k:
     enabled: true
@@ -21,11 +22,19 @@ plugins:
       - de
       - fr
       - nl
+      - hi
+      - bn
+      - ar_EG
+      - fa
       - de_x_attr_gender
       - de_x_attr_decl_genitive
       - en_x_attr_gender
       - fr_x_attr_gender
       - nl_x_attr_gender
+      - hi_x_attr_gender
+      - bn_x_attr_gender
+      - ar_EG_x_attr_gender
+      - fa_x_attr_gender
       - x_attr_emoji
     # `{thing:LS}` in the message files is shorthand for LocalizedString.
     valueTypeMapping:

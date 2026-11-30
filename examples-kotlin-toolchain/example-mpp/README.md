@@ -21,7 +21,7 @@ thin local wrapper around the published `i18n4k-generator` library. See
 
 ## Prerequisites
 
-The project uses the published `de.comahe.i18n4k:*:0.11.2` artifacts. To test
+The project uses the published `de.comahe.i18n4k:*:0.12.0-SNAPSHOT` artifacts. To test
 locally built versions, publish them first from the repository root:
 
 ```sh

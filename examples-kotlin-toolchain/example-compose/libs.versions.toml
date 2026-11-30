@@ -2,7 +2,7 @@
 logback = "1.6.2"
 androidx-activity-compose = "1.13.0"
 kotlinx-coroutines = "1.11.0"
-i18n4k = "0.11.2"
+i18n4k = "0.12.0-SNAPSHOT"
 
 [libraries]
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
