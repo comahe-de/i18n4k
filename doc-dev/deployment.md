@@ -82,16 +82,45 @@ settings:
 ## Local dry run (no credentials needed)
 
 ```sh
-# Libraries -> ~/.m2/repository
+# Libraries -> ~/.m2/repository (unsigned)
 ./kotlin publish mavenLocal
+
+# Libraries -> ~/.m2/repository, including .asc signatures
+./publish-signed-to-maven-local.sh
 
 # Gradle plugin -> ~/.m2/repository (also validates the plugin)
 cd i18n4k-gradle-plugin
 ./gradlew publishToMavenLocal
 ```
 
-`publish mavenLocal` does **not** sign (signatures are only needed for Maven Central). It also
-produces Apple klibs on Windows/Linux, which is expected.
+`publish mavenLocal` does **not** sign. Use the signed local publication below when the
+artifacts should be consumed by the **Kotlin Toolchain plugin in IntelliJ IDEA**.
+
+`publish mavenLocal` also produces Apple klibs on Windows/Linux, which is expected.
+
+### Signed publication to Maven Local
+
+Signed local artifacts are currently **required by the Kotlin Toolchain plugin in IntelliJ
+IDEA**. The plugin consumes the local Maven repository and only accepts artifacts that have
+signatures; with an unsigned `publish mavenLocal` it prints
+`Unable to download checksums of file...` and cannot resolve the modules. Use the signed
+publication whenever you work on this repository with the IntelliJ Kotlin Toolchain plugin.
+
+The Toolchain hard-codes that the special `mavenLocal` URL is never signed, and it cannot
+publish to a `file:` URL (there is no file transporter). `templates/publish.module-template.yaml`
+therefore defines an extra repository with its own ID, `mavenLocalSigned`, which points at the
+same local Maven repository. Its `publishToMavenLocalSigned` task depends on
+`signMavenPublishables`, so the signing task also runs for this repository:
+
+```sh
+./kotlin publish mavenLocalSigned
+```
+
+[`publish-signed-to-maven-local.sh`](../publish-signed-to-maven-local.sh) sets the three signing
+environment variables (`KOTLIN_TOOLCHAIN_SIGNING_KEY_ID`,
+`KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE`, `KOTLIN_TOOLCHAIN_SIGNING_KEY`) to a committed
+**throw-away example key** and then runs that command. The example key is only for local
+testing; never use it for Maven Central or for signatures other people should trust.
 
 To check the signatures without uploading anything, build the Maven Central bundle instead:
 

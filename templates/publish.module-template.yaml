@@ -15,9 +15,28 @@
 
 # Required so that `./kotlin publish mavenLocal` works (used by the examples and
 # by the nested Gradle build of the Gradle plugin).
+#
+# The Toolchain never signs artifacts published to the special `mavenLocal`
+# URL. `mavenLocalSigned` is a second repository that writes to the same local
+# Maven repository but has its own ID, so it is treated as a regular
+# publication and can use `signArtifacts: true`. The `publishToMavenLocalSigned`
+# task below makes it depend on the signing task. Use
+# `./kotlin publish mavenLocalSigned` (or `./publish-signed-to-maven-local.sh`)
+# to install signed artifacts (including `.asc` files) into ~/.m2/repository.
 repositories:
   - url: mavenLocal
     publish: true
+  - id: mavenLocalSigned
+    url: mavenLocal
+    resolve: false
+    publish: true
+
+tasks:
+  # `publish mavenLocalSigned` behaves like `publish mavenLocal`, but also
+  # creates and installs the `.asc` signature files. The Toolchain skips the
+  # signing task for the URL `mavenLocal`, hence the extra dependency.
+  publishToMavenLocalSigned:
+    dependsOn: [ signMavenPublishables ]
 
 settings:
   publishing:

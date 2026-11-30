@@ -8,6 +8,11 @@ product:
   type: kmp/lib
   platforms: [ jvm, wasmJs, android, iosArm64, iosSimulatorArm64 ]
 
+# `mavenLocal` lets the example pick up versions published with
+# `./kotlin publish mavenLocal` from the repository root. Maven Central (the
+# Toolchain default) is used for the released artifacts.
+repositories:
+  - mavenLocal
 
 plugins:
   i18n4k:
