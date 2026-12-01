@@ -4,7 +4,7 @@ group = "examples"
 version = "1.0.0-SNAPSHOT"
 
 plugins {
-    kotlin("jvm") version "2.2.20"
+    kotlin("jvm") version "2.4.21"
     id("de.comahe.i18n4k") version "0.12.0-SNAPSHOT"
 }
 
@@ -29,9 +29,9 @@ dependencies {
     implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT")
     implementation("de.comahe.i18n4k:i18n4k-cldr-plural-rules:0.12.0-SNAPSHOT")
 
-    implementation("com.miglayout:miglayout-swing:5.2")
+    implementation("com.miglayout:miglayout-swing:11.5.2")
     implementation(kotlin("stdlib-jdk8"))
-    testImplementation("junit", "junit", "4.13")
+    testImplementation("junit", "junit", "4.13.2")
 }
 
 

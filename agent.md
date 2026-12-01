@@ -76,7 +76,7 @@ Refresh the upstream skills with `./doc-dev/update-skills.sh` (or `.ps1`).
 
 ## Current verified state (Windows)
 
-Kotlin Toolchain 0.14.1 (`0.14.0-dev-4630`):
+Kotlin Toolchain 0.14.1:
 
 - `./kotlin show modules` → 3 modules
 - `./kotlin build` → all host-supported targets

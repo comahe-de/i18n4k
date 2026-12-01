@@ -8,7 +8,7 @@ settings:
     # apps use a package, so the fully qualified function is configured here.
     entryPoint: example.windowsapp.main
   kotlin:
-    version: 2.3.20
+    version: 2.4.21
 
 dependencies:
   - //shared

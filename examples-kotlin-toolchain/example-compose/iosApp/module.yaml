@@ -5,4 +5,8 @@ dependencies:
   - $compose.ui
 
 settings:
-  compose: enabled
+  kotlin:
+    version: 2.4.21
+  compose:
+    version: 1.13.0-rc01
+    enabled: true

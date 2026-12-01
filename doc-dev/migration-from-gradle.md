@@ -54,9 +54,9 @@ section is only used by the nested Gradle build.
 
 ## Version pinning
 
-- Kotlin `2.3.20` is pinned in each module (`settings.kotlin.version: 2.3.20`) and in the
-  version catalog (`kotlin = "2.3.20"`, used by the Gradle plugin).
-- The Toolchain wrapper pins version 0.14.1 (distribution `0.14.0-dev-4630`).
+- Kotlin `2.4.21` is pinned in each module (`settings.kotlin.version: 2.4.21`) and in the
+  version catalog (`kotlin = "2.4.21"`, used by the Gradle plugin).
+- The Toolchain wrapper pins version 0.14.1.
 - The project version (`0.12.0-SNAPSHOT`) is duplicated in
   `templates/publish.module-template.yaml` and `i18n4k-gradle-plugin/build.gradle.kts`.
 
@@ -91,7 +91,7 @@ See the table in [`build-system.md`](build-system.md#source-layout). Files were 
 
 1. **`watchosX64` target dropped.** The Gradle build targeted it; the Toolchain does not expose
    that leaf platform. All other targets are present; several are deprecated in Toolchain 0.14 /
-   Kotlin 2.3.20 and emit warnings.
+   Kotlin 2.4.21 and emit warnings.
 2. **JS / Wasm test runners.** Gradle configured Karma/ChromeHeadless and Mocha/NodeJS. The
    Toolchain has a fixed JS/Wasm test host; the browser/node configuration was dropped.
 3. **Dokka / Javadoc removed.** The Toolchain adds an almost empty `-javadoc.jar` and has no
@@ -99,8 +99,8 @@ See the table in [`build-system.md`](build-system.md#source-layout). Files were 
    again (Dokka 2.3 crashes on the multiplatform sources plus module classpath, and its Javadoc
    format cannot represent several source sets). No API documentation is generated for now; see
    [`deployment.md`](deployment.md#javadoc-artifacts).
-4. **Android `compileSdk`.** Gradle used 36; Toolchain 0.14 defaults to 37, so it is pinned back
-   to 36 in the template.
+4. **Android `compileSdk`.** Gradle used 36; the template pins 37 to match the Toolchain 0.14
+   default.
 5. **`-P` properties.** `publishSnapshots`, `publishReleases`, `avoidDuplicatePublications` and
    their command-line overrides have no Toolchain equivalent. Release gating is now the
    `on: push: tags` trigger.

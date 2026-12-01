@@ -5,7 +5,7 @@ version = "1.0.0-SNAPSHOT"
 
 
 plugins {
-    kotlin("multiplatform") version "2.3.20"
+    kotlin("multiplatform") version "2.4.21"
     id("de.comahe.i18n4k") version "0.12.0-SNAPSHOT"
 }
 
@@ -82,7 +82,7 @@ kotlin {
         }
         val jvmMain by getting {
             dependencies {
-                implementation("com.miglayout:miglayout-swing:5.2")
+                implementation("com.miglayout:miglayout-swing:11.5.2")
             }
         }
         val jvmTest by getting {
@@ -92,8 +92,8 @@ kotlin {
         }
         val jsMain by getting{
             dependencies {
-                implementation("org.jetbrains.kotlin-wrappers:kotlin-react:18.2.0-pre.349")
-                implementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom:18.2.0-pre.349")
+                implementation("org.jetbrains.kotlin-wrappers:kotlin-react:2026.11.5-19.3.1")
+                implementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom:2026.11.5-19.3.1")
             }
         }
         val jsTest by getting {

@@ -46,7 +46,15 @@ plugins:
       LS: de.comahe.i18n4k.strings.LocalizedString
 
 settings:
+  kotlin:
+    version: 2.4.21
+  android:
+    # Compose Multiplatform 1.13 requires API 37.1 or later.
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
   compose:
+    version: 1.13.0-rc01
     enabled: true
     resources:
       packageName: example.compose.resources
@@ -56,7 +64,9 @@ settings:
 dependencies:
   - $compose.runtime
   - $compose.foundation
-  - $compose.material3
+  # The Toolchain cannot infer the Material3 version for a Compose RC, so use
+  # the explicit coordinate (matching Compose Multiplatform 1.13.0-rc01).
+  - org.jetbrains.compose.material3:material3:1.13.0-rc01
   - $compose.ui
   - $compose.components.resources
   - $compose.preview

@@ -7,7 +7,12 @@ plugins {
 
 android {
     namespace = "example.compose"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            // Compose Multiplatform 1.13 requires API 37.1 or later.
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "example.compose"

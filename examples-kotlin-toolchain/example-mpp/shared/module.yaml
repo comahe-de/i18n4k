@@ -14,6 +14,12 @@ product:
     - linuxArm64
     - macosArm64
 
+# `mavenLocal` lets the example pick up versions published with
+# `./kotlin publish mavenLocal` from the repository root. Maven Central (the
+# Toolchain default) is used for the released artifacts.
+repositories:
+  - mavenLocal
+
 plugins:
   i18n4k:
     enabled: true
@@ -29,7 +35,7 @@ settings:
     jdk:
       version: 17
   kotlin:
-    version: 2.3.20
+    version: 2.4.21
 
 # Same Windows workaround as `i18n4k-core`: keep the compiler's IR module name
 # free of ':' so it can be used as a temporary directory name.

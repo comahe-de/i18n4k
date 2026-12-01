@@ -23,10 +23,10 @@ settings:
   android:
     # Android 5.0 (API level 21), November 2017
     minSdk: 21
-    # Android 16 (API level 36), June 2025
-    compileSdk: 36
+    # Android 17 (API level 37), 2026
+    compileSdk: 37
   kotlin:
-    version: 2.3.20
+    version: 2.4.21
     # Gradle: `compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }`
     freeCompilerArgs:
       - -Xexpect-actual-classes

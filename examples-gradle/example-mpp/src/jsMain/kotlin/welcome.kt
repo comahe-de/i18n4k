@@ -4,7 +4,8 @@ import de.comahe.i18n4k.getDisplayNameInLocale
 import de.comahe.i18n4k.messages.provider.MessagesProviderFactoryViaFetch
 import react.FC
 import react.Props
-import react.dom.html.InputType
+import web.html.InputType
+import web.html.text
 import react.dom.html.ReactHTML.button
 import react.dom.html.ReactHTML.div
 import react.dom.html.ReactHTML.h1

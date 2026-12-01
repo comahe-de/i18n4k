@@ -49,7 +49,7 @@ standalone projects, exactly like the Gradle examples in `examples-gradle/`: eac
 `project.yaml`, its own `kotlin`/`kotlin.bat` wrapper and depends on the **published** artifacts
 (Maven Central, or Maven Local after `./kotlin publish mavenLocal`), never on the modules here.
 
-The wrapper pins **Kotlin Toolchain 0.14.1** (distribution `0.14.0-dev-4630`). The
+The wrapper pins **Kotlin Toolchain 0.14.1**. The
 `kotlin_cli_version` / `kotlin_cli_sha256` lines in `kotlin` and `kotlin.bat` must stay in sync.
 To bump the version, run `./kotlin update`; do not hand-edit the checksum.
 
@@ -150,10 +150,10 @@ Gradle build.
 
 ## Kotlin / JVM / Android settings
 
-- Kotlin `2.3.20` is pinned per module (`settings.kotlin.version`).
+- Kotlin `2.4.21` is pinned per module (`settings.kotlin.version`).
 - JVM: `settings.jvm.jdk.version: 17` + `settings.jvm.release: 8` reproduce the old
   `jvmTarget = 1.8` / `sourceCompatibility = 1.8`.
-- Android: `minSdk = 21`, `compileSdk = 36` (Toolchain 0.14 defaults to 37).
+- Android: `minSdk = 21`, `compileSdk = 37` (the Toolchain 0.14 default).
 - Tests use JUnit 4 (`settings.junit: junit-4`), matching the old Gradle setup.
 
 ## Windows: Web-target workaround

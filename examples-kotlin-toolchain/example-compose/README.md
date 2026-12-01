@@ -31,9 +31,9 @@ locally built versions, publish them first from the repository root:
 ./kotlin publish mavenLocal
 ```
 
-`plugins/i18n4k/module.yaml` contains `mavenLocal`; Maven Central is the
-Toolchain default. Remove `mavenLocal` if you want to make sure only released
-artifacts are used.
+`shared/module.yaml` and `plugins/i18n4k/module.yaml` contain `mavenLocal`;
+Maven Central is the Toolchain default. Remove them if you want to make sure
+only released artifacts are used.
 
 ## Build and run
 

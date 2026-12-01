@@ -7,7 +7,15 @@ dependencies:
   - $compose.uiTooling
 
 settings:
-  compose: enabled
+  kotlin:
+    version: 2.4.21
+  compose:
+    version: 1.13.0-rc01
+    enabled: true
   android:
+    # Compose Multiplatform 1.13 requires API 37.1 or later.
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
     applicationId: example.compose
     namespace: example.compose

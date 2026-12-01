@@ -8,7 +8,7 @@ product: js/app
 
 settings:
   kotlin:
-    version: 2.3.20
+    version: 2.4.21
 
 settings@js:
   kotlin:
@@ -17,3 +17,6 @@ settings@js:
 
 dependencies:
   - //shared
+  # The DOM bindings (`kotlinx.browser` / `org.w3c.dom`) are no longer part of
+  # the Kotlin/JS standard library; they are provided by kotlinx-browser.
+  - org.jetbrains.kotlinx:kotlinx-browser:0.5.0

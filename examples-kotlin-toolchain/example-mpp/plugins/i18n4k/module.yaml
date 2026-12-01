@@ -33,4 +33,4 @@ dependencies:
   # i18n4k-generator declares i18n4k-core with runtime scope only, so it has to
   # be added explicitly for compilation.
   - de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT
-  - org.slf4j:slf4j-api:2.0.17
+  - org.slf4j:slf4j-api:2.0.20

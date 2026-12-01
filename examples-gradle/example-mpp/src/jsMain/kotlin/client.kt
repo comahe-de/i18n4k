@@ -1,6 +1,6 @@
 import de.comahe.i18n4k.config.I18n4kConfigImmutable
 import de.comahe.i18n4k.i18n4k
-import kotlinx.browser.document
+import web.dom.document
 import react.create
 import react.dom.client.createRoot
 import x.y.MyMessages
@@ -12,7 +12,7 @@ fun main() {
     val container = document.createElement("div")
 
 
-    document.body!!.appendChild(container)
+    document.body.appendChild(container)
 
     val welcome = Welcome.create {
         name = "Kotlin/JS"
