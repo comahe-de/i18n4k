@@ -43,6 +43,19 @@ data class LocalizedStringNumber @JvmOverloads constructor(
 
     companion object {
 
+        /** Largest integer that can be represented exactly by a [Double] (2^53). */
+        private const val MAX_EXACT_INTEGER = 9007199254740992.0
+
+        /** Numbers in this range are formatted without exponent notation. */
+        private const val MIN_DECIMAL_VALUE = 1e-6
+        private const val MAX_DECIMAL_VALUE = 1e16
+        private const val MIN_EXPONENT = -6
+        private const val MAX_EXPONENT = 16
+        private const val MAX_DECIMAL_INTEGER = 10_000_000_000_000_000L
+
+        /** Frequently used powers of ten; larger exponents fall back to [kotlin.math.pow]. */
+        private val POWERS_OF_TEN = DoubleArray(19) { 10.0.pow(it) }
+
         /** the default number formatting (English style) */
         private val defaultNumberFormattingInfo =
             NumberFormattingInfoData.perLocaleId.getValue("en")
@@ -226,77 +239,224 @@ data class LocalizedStringNumber @JvmOverloads constructor(
         private fun roundToString(number: Double, precision: Int): StringBuilder {
 
             val negativ = number < 0.0
-            var modifiedNumber = abs(number)
-            val f = 10.0.pow(-precision.toDouble())
-            if (precision != 0)
-                modifiedNumber /= f
-            val text: StringBuilder
+            val absNumber = abs(number)
 
-            if (precision < 0) {
-                val roundedValue = round(modifiedNumber) * f
-                if (roundedValue == 0.0)
-                    return StringBuilder("0")
-                text = StringBuilder(roundedValue.toString())
-                removeTailingZeros(text)
-            } else if (modifiedNumber > Long.MAX_VALUE) {
-                text = StringBuilder(number.toString())
-            } else {
-                val longValue = modifiedNumber.roundToLong()
-                if (longValue == 0L) {
-                    text = StringBuilder("0")
-                    if (precision > 0) {
-                        text.append(".")
-                        for (i in 1..precision)
-                            text.append("0")
-                    }
-                    return text
+            if (precision == 0) {
+                if (absNumber > Long.MAX_VALUE.toDouble())
+                    return normalizedFallback(absNumber, negativ)
+                return appendFixedPoint(absNumber.roundToLong(), 0, negativ)
+            }
+
+            if (precision > 0) {
+                // Multiplying by a positive power of ten is more accurate than dividing by its
+                // reciprocal (the latter is not exactly representable). Kotlin/Native otherwise
+                // rounds e.g. 1_234_567.123456789 with precision 9 down to ...788 instead of ...789.
+                val scale = powerOfTen(precision)
+                val modifiedNumber = absNumber * scale
+                if (modifiedNumber > Long.MAX_VALUE.toDouble())
+                    return normalizedFallback(absNumber, negativ)
+                return appendFixedPoint(modifiedNumber.roundToLong(), precision, negativ)
+            }
+
+            val scale = powerOfTen(-precision)
+            val roundedValue = round(absNumber / scale) * scale
+            if (roundedValue == 0.0)
+                return StringBuilder("0")
+            if (roundedValue <= MAX_EXACT_INTEGER)
+                return appendCanonicalInteger(roundedValue.toLong(), negativ)
+            return normalizedFallback(roundedValue, negativ)
+        }
+
+        /**
+         * Appends a rounded, non-negative integer with [precision] decimal places.
+         *
+         * The common path avoids creating and then modifying intermediate strings.
+         */
+        private fun appendFixedPoint(
+            value: Long,
+            precision: Int,
+            negative: Boolean
+        ): StringBuilder {
+            if (value == 0L) {
+                val text = StringBuilder(1 + precision + if (precision > 0) 1 else 0)
+                text.append('0')
+                if (precision > 0) {
+                    text.append('.')
+                    repeat(precision) { text.append('0') }
+                }
+                return text
+            }
+
+            val digits = value.toString()
+            val text = StringBuilder(digits.length + precision + 2)
+            if (negative)
+                text.append('-')
+            when {
+                precision == 0 -> text.append(digits)
+                digits.length <= precision -> {
+                    text.append("0.")
+                    repeat(precision - digits.length) { text.append('0') }
+                    text.append(digits)
                 }
 
-                text = StringBuilder(longValue.toString())
-                if (precision > 0) {
-                    var signIndex = text.length - precision
-                    while (signIndex < 0) {
-                        text.insert(0, "0")
-                        signIndex++
-                    }
-                    text.insert(signIndex, if (signIndex == 0) "0." else ".")
+                else -> {
+                    val splitIndex = digits.length - precision
+                    text.append(digits, 0, splitIndex)
+                    text.append('.')
+                    text.append(digits, splitIndex, digits.length)
                 }
             }
-            if (negativ)
-                text.insert(0, "-")
-            normalizeNumber(text)
             return text
+        }
+
+        /**
+         * Appends an exactly represented, non-negative integer in the JVM notation.
+         *
+         * Used for negative precisions, where the old implementation normalised
+         * `Double.toString()`. Values up to 1e16 are decimal, larger values use exponent notation.
+         */
+        private fun appendCanonicalInteger(value: Long, negative: Boolean): StringBuilder {
+            val digits = value.toString()
+            if (value <= MAX_DECIMAL_INTEGER) {
+                val text = StringBuilder(digits.length + 1)
+                if (negative)
+                    text.append('-')
+                text.append(digits)
+                return text
+            }
+
+            var significantEnd = digits.length
+            while (significantEnd > 1 && digits[significantEnd - 1] == '0')
+                significantEnd--
+
+            val text = StringBuilder(significantEnd + 4)
+            if (negative)
+                text.append('-')
+            text.append(digits[0])
+            if (significantEnd > 1) {
+                text.append('.')
+                text.append(digits, 1, significantEnd)
+            }
+            text.append('e').append(digits.length - 1)
+            return text
+        }
+
+        /** Rare fallback for values that cannot be represented as a rounded [Long]. */
+        private fun normalizedFallback(value: Double, negative: Boolean): StringBuilder {
+            val text = StringBuilder(
+                normalizeDoubleString(
+                    value.toString(),
+                    forceExponent = value !in MIN_DECIMAL_VALUE..MAX_DECIMAL_VALUE
+                )
+            )
+            if (negative)
+                text.insert(0, '-')
+            return text
+        }
+
+        private fun powerOfTen(exponent: Int): Double =
+            if (exponent in POWERS_OF_TEN.indices)
+                POWERS_OF_TEN[exponent]
+            else
+                10.0.pow(exponent.toDouble())
+
+        /**
+         * Transforms the platform specific [Double.toString] representation into a common notation.
+         *
+         * The platforms do not agree on when to use exponent notation: JavaScript uses decimal
+         * notation for values from 1e-6 up to (but excluding) 1e21, while the JVM switches to
+         * exponent notation below 1e-3 and from 1e7 on. The number formatting below relies on a
+         * common notation, so normalize it first; otherwise the same value would be formatted
+         * differently on the web targets.
+         */
+        private fun normalizeDoubleString(value: String, forceExponent: Boolean = false): String {
+            val negative = value.startsWith("-")
+            val unsigned = if (negative) value.substring(1) else value
+
+            val exponentSignIndex = max(unsigned.indexOf('e'), unsigned.indexOf('E'))
+            val mantissa =
+                if (exponentSignIndex >= 0) unsigned.substring(0, exponentSignIndex) else unsigned
+            val exponent =
+                if (exponentSignIndex >= 0) unsigned.substring(exponentSignIndex + 1).toInt() else 0
+            val fractionSignIndex = mantissa.indexOf('.')
+            val decimalPoint =
+                if (fractionSignIndex >= 0) fractionSignIndex else mantissa.length
+            val digits = mantissa.replace(".", "")
+            val firstNonZero = digits.indexOfFirst { it != '0' }
+            val sign = if (negative) "-" else ""
+            if (firstNonZero < 0)
+                return sign + "0.0"
+
+            var significantDigits = digits.substring(firstNonZero)
+            val decimalExponent = decimalPoint + exponent - firstNonZero - 1
+            val result = StringBuilder()
+            result.append(sign)
+
+            if (!forceExponent && decimalExponent in MIN_EXPONENT..MAX_EXPONENT) {
+                if (decimalExponent >= 0) {
+                    val integerDigits = decimalExponent + 1
+                    if (significantDigits.length <= integerDigits) {
+                        result.append(significantDigits)
+                        repeat(integerDigits - significantDigits.length) { result.append('0') }
+                        result.append(".0")
+                    } else {
+                        result.append(significantDigits.substring(0, integerDigits))
+                        result.append('.')
+                        result.append(significantDigits.substring(integerDigits))
+                    }
+                } else {
+                    result.append("0.")
+                    repeat(-decimalExponent - 1) { result.append('0') }
+                    result.append(significantDigits)
+                }
+            } else {
+                while (significantDigits.length > 1 && significantDigits.endsWith('0'))
+                    significantDigits = significantDigits.substring(0, significantDigits.length - 1)
+                result.append(significantDigits[0])
+                result.append('.')
+                if (significantDigits.length > 1)
+                    result.append(significantDigits.substring(1))
+                else
+                    result.append('0')
+                result.append('e').append(decimalExponent)
+            }
+            return result.toString()
         }
 
         /** Transforms double to string. Avoids e.g. 12.345678900000001 for 12.3456789 by rounding the last two digits */
         private fun doubleToString(number: Double): StringBuilder {
+            val absNumber = abs(number)
+            val inDecimalRange = absNumber in MIN_DECIMAL_VALUE..MAX_DECIMAL_VALUE
+
+            // In the decimal range the JVM and the web targets use the same notation for
+            // non-exponent strings. Everything else is normalised to get the same result on
+            // every platform.
             var text = StringBuilder(number.toString())
+            if (!inDecimalRange || text.indexOf('e') >= 0 || text.indexOf('E') >= 0)
+                text = StringBuilder(
+                    normalizeDoubleString(
+                        text.toString(),
+                        forceExponent = !inDecimalRange
+                    )
+                )
+
             normalizeNumber(text)
+            val exponentSignIndex = max(text.indexOf("e"), text.indexOf("E"))
+            if (!inDecimalRange && exponentSignIndex >= 0)
+                return text
+
             val fractionSignIndex = text.indexOf(".")
+            if (fractionSignIndex < 0)
+                return text
 
-            if (text.contains(char = 'e', ignoreCase = true)) {
-                val exponentSignIndex = max(text.indexOf("e"), text.indexOf("E"))
-                var exponent = text.substring(exponentSignIndex + 1).toInt()
-                if (exponent < 0 && fractionSignIndex >= 0 && fractionSignIndex < exponentSignIndex)
-                    exponent -= exponentSignIndex - fractionSignIndex - 1
-                if (abs(exponent) >= 16)
-                    return text
-                if (exponent < 0)
-                    text = roundToString(number, -exponent)
-                else
-                    text = roundToString(number, 14 - exponent)
-            } else {
-                if (fractionSignIndex < 0)
-                    return text
-                var numberLength = text.length
-                if (number < 0)
-                    numberLength--
-                if (abs(number) < 1)
-                    numberLength--
+            var numberLength = text.length
+            if (number < 0)
+                numberLength--
+            if (absNumber < 1)
+                numberLength--
 
-                if (numberLength > 16)
-                    text = roundToString(number, max(0, text.length - fractionSignIndex - 3))
-            }
+            if (numberLength > 16)
+                text = roundToString(number, max(0, text.length - fractionSignIndex - 3))
             removeTailingZeros(text)
             return text
         }
