@@ -271,11 +271,11 @@ jobs:
       if: ${{ always() }}
       working-directory: ./examples-kotlin-toolchain/example-compose
       run: ${{ matrix.kotlin }} test -m shared -p jvm
-    - name: Build the Gradle plugin (nested Gradle build)
+    - name: Build and publish the Gradle plugin to Maven Local (nested Gradle build)
       if: ${{ always() }}
       shell: bash
       working-directory: ./i18n4k-gradle-plugin
-      run: ./gradlew build
+      run: ./gradlew build publishToMavenLocal
     - name: Build Compose-Multiplatform example
       # Gradle has no platform filter like `kotlin build -p`, so each host
       # requests only the tasks of its platform: Linux builds/tests the JVM
