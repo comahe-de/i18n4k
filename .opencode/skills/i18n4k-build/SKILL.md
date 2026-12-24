@@ -54,6 +54,9 @@ On Windows replace `./kotlin` with `./kotlin.bat` and `./gradlew` with `.\gradle
 | `Could not find de.comahe.i18n4k:i18n4k-core-jvm` in the plugin build | Run `./kotlin publish mavenLocal` |
 | `validatePlugins` fails | Task input/output annotations need fixing in `i18n4k-gradle-plugin/src` |
 | `./kotlin` does nothing on Windows | Use `./kotlin.bat` |
+| `Failed to install Playwright for module …` (Wasm tests) | After a Toolchain upgrade the pnpm major version changes: `build/tasks/_<module>_testWasmJsDebug/playwright-project` still links the old store (`ERR_PNPM_UNEXPECTED_STORE`). Delete that directory and rerun |
+| `Couldn't find a valid JDK home in …extract.cache` or `NoSuchFileException` on a klib in `…/.m2.cache` | Toolchain cache entry corrupted by an interrupted/killed run (Toolchain ≥ 0.15 uses `download.cache`/`extract.cache`). Delete the broken entry or run `./kotlin clean`, then rerun |
+| `kotlin test`/`build` exits 1 under PowerShell although all tests pass | PowerShell turns Node/pnpm warnings on stderr into `NativeCommandError`. Capture the real exit code, e.g. `cmd /v:on /c ".\kotlin.bat test > out.log 2>&1 & echo EXITCODE=!ERRORLEVEL!"` |
 
 ## Before claiming success
 

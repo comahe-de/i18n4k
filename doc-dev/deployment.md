@@ -159,7 +159,7 @@ Look for a `.asc` file next to every artifact in the bundle directory.
 
 ## Javadoc artifacts
 
-The Kotlin Toolchain 0.14.1 has no Dokka integration. It creates the `-javadoc.jar` required by
+The Kotlin Toolchain 0.15.0 has no Dokka integration. It creates the `-javadoc.jar` required by
 Maven Central automatically, but the jar contains only a `README.md` placeholder. This cannot be
 changed without replacing the Toolchain's publishing pipeline (it does not expose a hook), so no
 API documentation is generated or published at the moment.

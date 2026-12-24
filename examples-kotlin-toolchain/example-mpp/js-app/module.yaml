@@ -1,7 +1,7 @@
 # Kotlin/JS browser app of the example.
 #
 # Note: the `js/app` product type is an incomplete preview in Kotlin Toolchain
-# 0.14.1. The module is compiled, but the CLI neither links a runnable `.mjs`
+# 0.15.0. The module is compiled, but the CLI neither links a runnable `.mjs`
 # nor runs it. See the README.
 
 product: js/app

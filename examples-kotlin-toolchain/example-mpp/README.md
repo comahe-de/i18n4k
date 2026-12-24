@@ -63,7 +63,7 @@ function in the **root** package, but these apps use packages.
 ### Kotlin/JS
 
 `./kotlin build` compiles `js-app`, but the `js/app` product type is an
-incomplete preview in Kotlin Toolchain 0.14.1: the CLI neither links a runnable
+incomplete preview in Kotlin Toolchain 0.15.0: the CLI neither links a runnable
 `.mjs` file nor runs it. The module is still useful as a compile check for the
 generated JS code and the shared module. When the Toolchain supports linking,
 copy the generated `.mjs` (e.g. `build/tasks/_js-app_linkJs/js-app.mjs`) next to

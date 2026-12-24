@@ -35,7 +35,7 @@ The outputs are declared in the plugin's `plugin.yaml` under
 
 ## Requirements
 
-* Kotlin Toolchain **0.14.1** (the version pinned by `kotlin`/`kotlin.bat` in
+* Kotlin Toolchain **0.15.0** (the version pinned by `kotlin`/`kotlin.bat` in
   this repository).
 * `i18n4k-core` and `i18n4k-generator` **0.12.0-SNAPSHOT** or newer.
 
@@ -298,7 +298,7 @@ artifacts:
   generated resources for the other locales.
 * `jvm-app` — a `jvm/app` Swing desktop application; it also loads the
   generated resource files.
-* `js-app` — a `js/app` browser application (compile-only in Toolchain 0.14.1,
+* `js-app` — a `js/app` browser application (compile-only in Toolchain 0.15.0,
   see below).
 * `windows-app`, `linux-app`, `macos-app` — console apps for the three native
   platforms.
@@ -319,7 +319,7 @@ On Windows use `./kotlin.bat`. To test the current sources instead of the
 released artifacts, run `./kotlin publish mavenLocal` in the repository root
 first; the example's plugin module has `mavenLocal` in its repository list.
 
-The `js/app` product type is an incomplete preview in Kotlin Toolchain 0.14.1:
+The `js/app` product type is an incomplete preview in Kotlin Toolchain 0.15.0:
 `build` compiles it, but the CLI neither links a runnable `.mjs` file nor runs
 it. See [`example-mpp/README.md`](../examples-kotlin-toolchain/example-mpp/README.md).
 
@@ -351,7 +351,7 @@ See [`example-compose/README.md`](../examples-kotlin-toolchain/example-compose/R
 
 ## Verified
 
-Verified on Windows with Kotlin Toolchain 0.14.1.
+Verified on Windows with Kotlin Toolchain 0.15.0.
 
 ### `example-mpp`
 

@@ -4,9 +4,9 @@
 
 | Part | Build system | Why |
 |---|---|---|
-| `i18n4k-core` | Kotlin Toolchain 0.14.1 (`kmp/lib`) | Multiplatform library |
-| `i18n4k-cldr-plural-rules` | Kotlin Toolchain 0.14.1 (`kmp/lib`) | Multiplatform library |
-| `i18n4k-generator` | Kotlin Toolchain 0.14.1 (`jvm/lib`, `layout: maven-like`) | JVM library |
+| `i18n4k-core` | Kotlin Toolchain 0.15.0 (`kmp/lib`) | Multiplatform library |
+| `i18n4k-cldr-plural-rules` | Kotlin Toolchain 0.15.0 (`kmp/lib`) | Multiplatform library |
+| `i18n4k-generator` | Kotlin Toolchain 0.15.0 (`jvm/lib`, `layout: maven-like`) | JVM library |
 | `i18n4k-gradle-plugin` | **Gradle** (nested build) | The Toolchain has no product type for Gradle plugins |
 | `examples-gradle/*` | **Gradle** | Consumer samples for the Gradle plugin — do not modify |
 | `examples-kotlin-toolchain/*` | Kotlin Toolchain, one standalone project each | Consumer samples for the Kotlin Toolchain plugin |
@@ -49,9 +49,11 @@ standalone projects, exactly like the Gradle examples in `examples-gradle/`: eac
 `project.yaml`, its own `kotlin`/`kotlin.bat` wrapper and depends on the **published** artifacts
 (Maven Central, or Maven Local after `./kotlin publish mavenLocal`), never on the modules here.
 
-The wrapper pins **Kotlin Toolchain 0.14.1**. The
+The wrapper pins **Kotlin Toolchain 0.15.0**. The
 `kotlin_cli_version` / `kotlin_cli_sha256` lines in `kotlin` and `kotlin.bat` must stay in sync.
-To bump the version, run `./kotlin update`; do not hand-edit the checksum.
+To bump the version, run `./kotlin update`; do not hand-edit the checksum. The two standalone
+examples have their own wrappers, update them from the repository root with
+`./kotlin update --target-dir examples-kotlin-toolchain/<example> --target-version <version>`.
 
 ## Everyday commands
 
@@ -131,8 +133,8 @@ uses the default Toolchain layout: the settings schema and the `@TaskAction` fun
 `i18n/` at the module root (the default `plugins.i18n4k.inputDirectory`), not under `src/`.
 
 `jvmAndroidMain` / `jvmAndroidTest` were custom intermediate Gradle source sets. They are
-expressed with `aliases: - jvmAndroid: [jvm, android]` in `i18n4k-core/module.yaml` (Toolchain
-0.14 rejects `aliases:` in templates).
+expressed with `aliases: - jvmAndroid: [jvm, android]` in `i18n4k-core/module.yaml` (the
+Toolchain rejects `aliases:` in templates).
 
 ## Dependency catalog
 
@@ -153,7 +155,8 @@ Gradle build.
 - Kotlin `2.4.21` is pinned per module (`settings.kotlin.version`).
 - JVM: `settings.jvm.jdk.version: 17` + `settings.jvm.release: 8` reproduce the old
   `jvmTarget = 1.8` / `sourceCompatibility = 1.8`.
-- Android: `minSdk = 21`, `compileSdk = 37` (the Toolchain 0.14 default).
+- Android: `minSdk = 21`, `compileSdk = 37` (pinned explicitly; the Toolchain 0.15 default is
+  37.2).
 - Tests use JUnit 4 (`settings.junit: junit-4`), matching the old Gradle setup.
 
 ## Windows: Web-target workaround
@@ -304,7 +307,7 @@ multiple source sets. If real API docs are needed, either publish them as a sepa
 
 ## Verification status
 
-Verified on Windows with Kotlin Toolchain 0.14.1:
+Verified on Windows with Kotlin Toolchain 0.15.0:
 
 | Command | Result |
 |---|---|

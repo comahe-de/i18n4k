@@ -4,7 +4,8 @@ This directory contains the **internal** documentation for developing, testing a
 i18n4k. User-facing documentation (formatters, message syntax, …) lives in [`../doc`](../doc)
 and [`../readme.md`](../readme.md).
 
-The build was migrated from Gradle to the **Kotlin Toolchain 0.14.1** (formerly Amper).
+The build was migrated from Gradle to the **Kotlin Toolchain** (formerly Amper), currently
+0.15.0.
 `examples-gradle/*` and the `i18n4k-gradle-plugin` intentionally remain Gradle builds.
 
 ## Start here

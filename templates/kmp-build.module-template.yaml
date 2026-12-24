@@ -10,8 +10,8 @@
 #   * the Gradle `jvm { testRuns["test"] { useJUnit() } }` switch is covered by
 #     `settings.junit: junit-4` below
 #
-# NOTE: `aliases:` and `description:` are NOT allowed in templates in Toolchain
-# 0.14. The `jvmAndroid` alias therefore lives in the `i18n4k-core/module.yaml`
+# NOTE: `aliases:` and `description:` are NOT allowed in templates. The
+# `jvmAndroid` alias therefore lives in the `i18n4k-core/module.yaml`
 # that needs it, and the POM description lives under `settings.publishing.pom`.
 
 settings:

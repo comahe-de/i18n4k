@@ -56,7 +56,7 @@ section is only used by the nested Gradle build.
 
 - Kotlin `2.4.21` is pinned in each module (`settings.kotlin.version: 2.4.21`) and in the
   version catalog (`kotlin = "2.4.21"`, used by the Gradle plugin).
-- The Toolchain wrapper pins version 0.14.1.
+- The Toolchain wrapper pins version 0.15.0.
 - The project version (`0.12.0-SNAPSHOT`) is duplicated in
   `templates/publish.module-template.yaml` and `i18n4k-gradle-plugin/build.gradle.kts`.
 

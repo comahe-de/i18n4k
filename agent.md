@@ -17,7 +17,7 @@ generator for Kotlin. Group `de.comahe.i18n4k`, version `0.12.0-SNAPSHOT`.
 | `examples-gradle/*` | **Gradle** | Gradle consumer samples — **not** part of the root project |
 | `examples-kotlin-toolchain/*` | Kotlin Toolchain (standalone projects) | Kotlin Toolchain consumer samples; **not** part of the root project |
 
-Build system: **Kotlin Toolchain 0.14.1** (formerly Amper), wrapper pinned in `kotlin`/`kotlin.bat`.
+Build system: **Kotlin Toolchain 0.15.0** (formerly Amper), wrapper pinned in `kotlin`/`kotlin.bat`.
 
 ## Hard rules
 
@@ -76,7 +76,7 @@ Refresh the upstream skills with `./doc-dev/update-skills.sh` (or `.ps1`).
 
 ## Current verified state (Windows)
 
-Kotlin Toolchain 0.14.1:
+Kotlin Toolchain 0.15.0:
 
 - `./kotlin show modules` → 3 modules
 - `./kotlin build` → all host-supported targets
@@ -86,7 +86,7 @@ Kotlin Toolchain 0.14.1:
 - `examples-kotlin-toolchain/example-mpp`: `./kotlin build`, `./kotlin test` (4 JVM + 3 native
   tests), and the JVM/native apps work
 - `examples-kotlin-toolchain/example-compose`: `./kotlin build` (desktop, web and Android;
-  iOS is skipped off macOS), `./kotlin test -m shared -p jvm` (5 tests), and the desktop app
+  iOS is skipped off macOS), `./kotlin test -m shared -p jvm` (6 tests), and the desktop app
   starts with `./kotlin run --no-compose-hot-reload -m desktopApp`
 
 Apple binaries/tests still require macOS; `run_checks.yml` covers that host.
