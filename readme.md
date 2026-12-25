@@ -18,7 +18,7 @@ _Internationalization for Kotlin_
 
 **Home:** [github.com/comahe-de/i18n4k](https://github.com/comahe-de/i18n4k)
 
-**Lastest release version:** 0.11.2
+**Lastest release version:** 0.12.0-SNAPSHOT
 
 **Table of contents**
 
@@ -29,6 +29,7 @@ _Internationalization for Kotlin_
 * [Artefact repository](#artefact-repository)
 * [Gradle dependencies](#gradle-dependencies)
 * [Gradle plugin](#gradle-plugin)
+* [Kotlin Toolchain plugin](#kotlin-toolchain-plugin)
 * [Code generation](#code-generation)
     + [Adding message bundles](#adding-message-bundles)
     + [Inline storing of translations](#inline-storing-of-translations)
@@ -41,6 +42,7 @@ _Internationalization for Kotlin_
 * [Further dokumentation](#further-dokumentation)
 * [Example](#example)
 * [Example projects](#example-projects)
+* [Development](#development)
 * [Contribute](#contribute)
 * [Status](#status)
 
@@ -110,7 +112,7 @@ repositories {
 ```kotlin
 val commonMain by getting {
     dependencies {
-        implementation("de.comahe.i18n4k:i18n4k-core:0.11.2")
+        implementation("de.comahe.i18n4k:i18n4k-core:0.12.0-SNAPSHOT")
     }
 }
 ```
@@ -119,7 +121,7 @@ val commonMain by getting {
 
 ```kotlin
 dependencies {
-    implementation("de.comahe.i18n4k:i18n4k-core-js:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-js:0.12.0-SNAPSHOT")
 }
 ```
 
@@ -127,7 +129,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-jvm:0.12.0-SNAPSHOT")
 }
 ```
 
@@ -135,7 +137,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("de.comahe.i18n4k:i18n4k-core-android:0.11.2")
+    implementation("de.comahe.i18n4k:i18n4k-core-android:0.12.0-SNAPSHOT")
 }
 ```
 
@@ -145,7 +147,7 @@ Apply the plugin "de.comahe.i18n4k", e.g:
 
 ```kotlin
 plugins {
-    id("de.comahe.i18n4k") version "0.11.2"
+    id("de.comahe.i18n4k") version "0.12.0-SNAPSHOT"
 }
 ```
 
@@ -159,6 +161,28 @@ i18n4k {
 
 For the full list of parameters,
 see [I18n4kExtension](./i18n4k-gradle-plugin/src/main/kotlin/de/comahe/i18n4k/gradle/plugin/I18n4kExtension.kt)
+
+## Kotlin Toolchain plugin
+
+For projects built with the [Kotlin Toolchain](https://kotlin-toolchain.org/)
+(formerly Amper) there is an equivalent plugin in
+[`examples-kotlin-toolchain/example-mpp/plugins/i18n4k`](./examples-kotlin-toolchain/example-mpp/plugins/i18n4k).
+It generates the same accessor code and language resource files and contributes
+them to the module through the Toolchain's `generated.sources` /
+`generated.resources` mechanism. That means they are compiled and packaged like
+normal module contents and are shown in IntelliJ IDEA as source/resource
+folders.
+
+The Kotlin Toolchain cannot package and publish custom plugins yet
+([roadmap](https://kotlin-toolchain.org/latest/user-guide/plugins/overview/#planned-for-upcoming-releases)).
+The plugin is therefore a thin local wrapper around the published
+`i18n4k-generator` library: copy it into your project as `plugins/i18n4k` and
+depend on the Maven artifacts.
+
+Step-by-step installation, the full settings reference, the differences to the
+Gradle plugin and the two example projects (`example-mpp` and
+`example-compose`) are documented in
+[doc/kotlin-toolchain-plugin.md](./doc/kotlin-toolchain-plugin.md).
 
 ## Code generation
 
@@ -187,19 +211,19 @@ index-based instead of key-based as e.g. Java-Property files. This has the advan
 is wasted for storing the key in each language.
 
 More details are described
-here [MessagesProviderViaLoadingText](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/messages/providers/MessagesProviderViaLoadingText.kt)
+here [MessagesProviderViaLoadingText](./i18n4k-core/src/de/comahe/i18n4k/messages/providers/MessagesProviderViaLoadingText.kt)
 
 ## Runtime configuration
 
 The current locale and other parameters are stored in the global
-variable [i184k](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/I18n4k.kt) of type
-[I18n4kConfig](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/config/I18n4kConfig.kt)
+variable [i184k](./i18n4k-core/src/de/comahe/i18n4k/I18n4k.kt) of type
+[I18n4kConfig](./i18n4k-core/src/de/comahe/i18n4k/config/I18n4kConfig.kt)
 
 Predefined implementations of `I18n4kConfig` are:
 
-* [I18n4kConfigDefault](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/config/I18n4kConfigDefault.kt)
-* [I18n4kConfigImmutable](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/config/I18n4kConfigImmutable.kt)
-* [I18n4kConfigDelegate](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/config/I18n4kConfigDelegate.kt)
+* [I18n4kConfigDefault](./i18n4k-core/src/de/comahe/i18n4k/config/I18n4kConfigDefault.kt)
+* [I18n4kConfigImmutable](./i18n4k-core/src/de/comahe/i18n4k/config/I18n4kConfigImmutable.kt)
+* [I18n4kConfigDelegate](./i18n4k-core/src/de/comahe/i18n4k/config/I18n4kConfigDelegate.kt)
 
 The configuration can be changed by assigning (and editing) one of these implementation to
 the `i184k` variable.
@@ -249,7 +273,7 @@ See [here](https://github.com/comahe-de/i18n4k/issues/25#issuecomment-1263426934
 
 ## Message format
 
-The [default message format](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/messages/formatter/MessageFormatterDefault.kt)
+The [default message format](./i18n4k-core/src/de/comahe/i18n4k/messages/formatter/MessageFormatterDefault.kt)
 is similar to the [Java-MessageFormat](https://docs.oracle.com/javase/8/docs/api/java/text/MessageFormat.html) 
 or the [ICU-MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/).
 E.g. the text `Hello, {0}` has one parameter.
@@ -264,7 +288,7 @@ formats the message with the correct plural case based on the given count.
 See [Formatters](./doc/formatters/index.adoc) for more information.
 
 For messages with parameters, the generator plugin 
-creates special [LocalizedStringFactories](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/strings/LocalizedStringFactories.kt)
+creates special [LocalizedStringFactories](./i18n4k-core/src/de/comahe/i18n4k/strings/LocalizedStringFactories.kt)
 where the parameters must be supplied as arguments to get the resulting string.
 
 Parameters may also have a value type declaration,
@@ -275,7 +299,7 @@ which increases the type-safety.
 See [Parameters](./doc/parameters.adoc) for more information about parameters.
 
 Other message formatters can be implemented and be configured in 
-[I18n4kConfig](./i18n4k-core/src/commonMain/kotlin/de/comahe/i18n4k/config/I18n4kConfig.kt)`.messageFormatter`
+[I18n4kConfig](./i18n4k-core/src/de/comahe/i18n4k/config/I18n4kConfig.kt)`.messageFormatter`
 
 The escape character is `'`. 
 It’s recommended to use the real apostrophe character `’` (U+2019) for human-readable text 
@@ -412,7 +436,26 @@ Hallo, i18n4k!
 
 ## Example projects
 
-Please also check the examples projects in the [examples](./examples) folder!
+Please also check the examples projects in the [examples-gradle](./examples-gradle) folder
+(Gradle) and the Kotlin Toolchain examples in
+[examples-kotlin-toolchain](./examples-kotlin-toolchain). Each example is a
+standalone project with its own build files and consumes the published i18n4k
+artifacts.
+
+## Development
+
+The library modules are built with the **Kotlin Toolchain** (formerly Amper);
+the Gradle plugin, the Gradle examples and the standalone Kotlin Toolchain
+examples remain separate builds.
+
+```sh
+./kotlin build
+./kotlin test
+./kotlin publish mavenLocal
+```
+
+See [doc-dev/](doc-dev/) for build instructions, the release process and the migration history.
+AI agents should start with [agent.md](agent.md).
 
 ## Contribute
 
@@ -444,11 +487,11 @@ very welcome.
 
 [badge-apache2.0]:https://img.shields.io/badge/License-Apache/2.0-blue.svg?style=flat
 
-[badge-version]:https://img.shields.io/badge/version-0.11.2-blueviolet?style=flat
+[badge-version]:https://img.shields.io/badge/version-0.12.0-SNAPSHOT-blueviolet?style=flat
 
 [badge-maven]:https://img.shields.io/badge/Maven-Central-6262EC?style=flat
 
-[badge-kotlin]:https://img.shields.io/badge/Kotlin-2.2.20-orange?style=flat
+[badge-kotlin]:https://img.shields.io/badge/Kotlin-2.4.21-orange?style=flat
 
-[badge-gradle]:https://img.shields.io/badge/Gradle-9.1.0-1DA2BD?style=flat
+[badge-gradle]:https://img.shields.io/badge/Gradle-9.9.3-1DA2BD?style=flat
 
