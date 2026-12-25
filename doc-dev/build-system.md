@@ -157,6 +157,10 @@ Gradle build.
   `jvmTarget = 1.8` / `sourceCompatibility = 1.8`.
 - Android: `minSdk = 21`, `compileSdk = 37` (pinned explicitly; the Toolchain 0.15 default is
   37.2).
+- The Android-only dependency `androidx.core:core-ktx` is pinned to `1.17.0` in
+  `libs.versions.toml`: `1.19.x` declares `minCompileSdk 37` / AGP 9.1 in its AAR metadata and
+  would break consumers on AGP 8 (`examples-gradle/example-android-agp8`). The library only
+  uses `ConfigurationCompat.getLocales()`, which is available in every version.
 - Tests use JUnit 4 (`settings.junit: junit-4`), matching the old Gradle setup.
 
 ## Windows: Web-target workaround

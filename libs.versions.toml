@@ -21,7 +21,10 @@ junit = "4.13.2"
 # https://github.com/ZacSweers/kotlin-compile-testing
 kotlinCompileTesting = "0.15.0"
 #https://developer.android.com/jetpack/androidx/releases/core
-androidXcore = "1.19.1"
+# 1.19.x requires compileSdk 37 + AGP 9.1 (AAR metadata). The library only uses
+# `ConfigurationCompat.getLocales()`, so keep 1.17.0 and let consumers on AGP 8 /
+# compileSdk 36 (e.g. examples-gradle/example-android-agp8) resolve the published POM.
+androidXcore = "1.17.0"
 # https://mvnrepository.com/artifact/org.jreleaser/jreleaser-mavencentral-java-sdk
 jreleaser = "1.27.0"
 
