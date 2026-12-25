@@ -33,7 +33,10 @@ jobs:
               buildPlatforms: ""
               composeExamplePlatforms: ""
               # The only host that builds every target of this example.
-              gradleComposeTasks: "build"
+              # `wasmJsBrowserTest` is excluded: the Karma runner on Windows cannot
+              # reliably resolve kotlin-web-helpers (KT-81818), which fails the
+              # build with "Cannot find node module .../kotlin-test-karma-runner.js".
+              gradleComposeTasks: "build -x :composeApp:wasmJsBrowserTest"
             - os: macos-latest
               kotlin: ./kotlin
               exampleNativeApp: macos-app

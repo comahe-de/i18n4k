@@ -57,6 +57,9 @@ On Windows replace `./kotlin` with `./kotlin.bat` and `./gradlew` with `.\gradle
 | `Failed to install Playwright for module …` (Wasm tests) | After a Toolchain upgrade the pnpm major version changes: `build/tasks/_<module>_testWasmJsDebug/playwright-project` still links the old store (`ERR_PNPM_UNEXPECTED_STORE`). Delete that directory and rerun |
 | `Couldn't find a valid JDK home in …extract.cache` or `NoSuchFileException` on a klib in `…/.m2.cache` | Toolchain cache entry corrupted by an interrupted/killed run (Toolchain ≥ 0.15 uses `download.cache`/`extract.cache`). Delete the broken entry or run `./kotlin clean`, then rerun |
 | `kotlin test`/`build` exits 1 under PowerShell although all tests pass | PowerShell turns Node/pnpm warnings on stderr into `NativeCommandError`. Capture the real exit code, e.g. `cmd /v:on /c ".\kotlin.bat test > out.log 2>&1 & echo EXITCODE=!ERRORLEVEL!"` |
+| Kotlin/JS or Wasm build crashes in the backend (`RETURNABLE_BLOCK ... is missing in the map`, `CompilationException` in Compose's `ui-text`) | Stale KMP root artifacts in `~/.m2/repository/org/jetbrains/kotlinx/…` (e.g. `atomicfu`, `kotlinx-coroutines-core`) without Gradle `.module` metadata; `mavenLocal()` shadows the real variants. Delete those directories (or the stale artifacts) and rerun |
+| `kotlinStoreYarnLock` fails with "Lock file was changed" | Stale git-ignored `kotlin-js-store/` (old pnpm/yarn state). Delete it and rerun; CI starts without it |
+| `wasmJsBrowserTest` fails with `Cannot find node module "kotlin-web-helpers/..."` (Windows) | Known Kotlin issue KT-81818 (Karma cannot resolve the test helper). The Windows CI job skips the task with `-x :composeApp:wasmJsBrowserTest` |
 
 ## Before claiming success
 
