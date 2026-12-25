@@ -13,13 +13,76 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
         matrix:
-          os: [ ubuntu-latest, windows-latest, macos-latest ]
+          include:
+            # Use the platform-specific Kotlin Toolchain wrapper: the shell
+            # wrapper does not work in the default PowerShell on Windows.
+            - os: ubuntu-latest
+              kotlin: ./kotlin
+              exampleNativeApp: linux-app
+              testPlatforms: ""
+              buildPlatforms: ""
+              composeExamplePlatforms: ""
+              # Gradle cannot filter targets on the command line, so only the
+              # tasks of this host's target are requested. Avoids the browser
+              # tests that make `build` hang on Linux.
+              gradleComposeTasks: ":shared:jvmTest :composeApp:jvmTest"
+            - os: windows-latest
+              kotlin: ./kotlin.bat
+              exampleNativeApp: windows-app
+              testPlatforms: ""
+              buildPlatforms: ""
+              composeExamplePlatforms: ""
+              # The only host that builds every target of this example.
+              # `wasmJsBrowserTest` is excluded: the Karma runner on Windows cannot
+              # reliably resolve kotlin-web-helpers (KT-81818), which fails the
+              # build with "Cannot find node module .../kotlin-test-karma-runner.js".
+              gradleComposeTasks: "build -x :composeApp:wasmJsBrowserTest"
+            - os: macos-latest
+              kotlin: ./kotlin
+              exampleNativeApp: macos-app
+              # The runner's tvOS/watchOS simulators abort (SIGABRT) or get
+              # OOM-killed (SIGKILL), and the Playwright-based Wasm browser tests
+              # time out under that load. The Apple code lives in `src@apple`
+              # (there is no `src@ios`) and is fully covered by macosArm64; the
+              # web targets are covered by the Linux/Windows jobs.
+              testPlatforms: "-p jvm -p macosArm64"
+              # `build` links test binaries for every platform. On macOS that
+              # alone takes ~2h50m (cross toolchains for linux/mingw are
+              # downloaded, then ~40 binaries are linked on 3 cores). Production
+              # code for all platforms is already built and published by
+              # `Install to local maven`; the other hosts compile all test
+              # sources. So macOS only builds what it can also run.
+              buildPlatforms: "-p jvm -p macosArm64"
+              # Building the Compose example's iOS frameworks (arm64 + simulator,
+              # debug + release) took ~28m. jvm and wasmJs validate the
+              # Compose+i18n4k integration on macOS; the Apple frameworks are
+              # built by the Windows/Linux jobs and the library's own targets.
+              composeExamplePlatforms: "-p jvm -p wasmJs"
+              # Only the Apple-specific part of the Gradle example: the iOS
+              # simulator framework link and tests. `build` takes ~1h20m here
+              # (K/N framework linking, webpack, browser/simulator tests).
+              gradleComposeTasks: ":composeApp:linkDebugFrameworkIosSimulatorArm64 :shared:iosSimulatorArm64Test :composeApp:jvmTest"
+    env:
+        KOTLIN_CLI_NO_WELCOME_BANNER: "1"
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - uses: actions/setup-java@v4
       with:
         distribution: 'corretto'
         java-version: '21'
+    - name: Cache Kotlin Toolchain stuff
+      if: ${{ always() }}
+      uses: actions/cache@v4
+      with:
+        path: |
+            ~/.cache/JetBrains/Kotlin/cli
+            ~/Library/Caches/JetBrains/Kotlin/cli
+            ~/AppData/Local/JetBrains/Kotlin/cli
+        key: ${{ runner.os }}-kotlin-toolchain-${{ hashFiles('kotlin', 'kotlin.bat') }}
+        restore-keys: |
+            ${{ runner.os }}-kotlin-toolchain-
+    # The Gradle plugin and the examples are still Gradle builds, so they need
+    # the Gradle cache in addition to the Kotlin Toolchain one.
     - name: Cache Gradle stuff
       if: ${{ always() }}
       uses: actions/cache@v4
@@ -36,70 +99,238 @@ jobs:
       with:
         path: |
             ~/.konan/
-        key: ${{ runner.os }}-konan-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        key: ${{ runner.os }}-konan-${{ hashFiles('kotlin', 'kotlin.bat') }}
         restore-keys: |
             ${{ runner.os }}-konan-
-    - name: Permission to run gradlew
-      run: chmod +x ./gradlew 
-        && chmod +x ./examples/example-jvm/gradlew
-        && chmod +x ./examples/example-mpp/gradlew
-        && chmod +x ./examples/example-android/gradlew
-        && chmod +x ./examples/example-android-agp8/gradlew
-        && chmod +x ./examples/example-compose/gradlew
-    - name: Gradle version infos
-      run: ./gradlew -v
-    - name: Install to local maven
-      run: ./gradlew publishToMavenLocal --stacktrace
-    - name: Run tests
-      run: ./gradlew allTest test --stacktrace
-    - name: Build Compose-Multiplatform example
-      # if: ${{ always() }}
-      # Build hangs on Linux. Why????
-      if: runner.os != 'Linux'
+    - name: Permission to run wrappers
+      if: runner.os != 'Windows'
+      run: chmod +x ./kotlin
+        && chmod +x ./i18n4k-gradle-plugin/gradlew
+        && chmod +x ./examples-kotlin-toolchain/example-mpp/kotlin
+        && chmod +x ./examples-kotlin-toolchain/example-compose/kotlin
+        && chmod +x ./examples-gradle/example-jvm/gradlew
+        && chmod +x ./examples-gradle/example-mpp/gradlew
+        && chmod +x ./examples-gradle/example-android/gradlew
+        && chmod +x ./examples-gradle/example-android-agp8/gradlew
+        && chmod +x ./examples-gradle/example-compose/gradlew
+    - name: Kotlin Toolchain version infos
+      run: ${{ matrix.kotlin }} --version
+    # **Android SDK license workaround (Windows)**
+    # Some packages shipped by the Windows runner image (`platforms`,
+    # `build-tools`) cannot be read through `package.xml` by sdklib: it falls
+    # back to its *legacy* loader, which derives the license id (e.g.
+    # `license-2802B623`, `license-2AB95129`) and the license text from
+    # `source.properties`. No accepted license file exists for those ids, so the
+    # Kotlin Toolchain (and AGP) abort with "Some licenses have not been accepted
+    # in the Android SDK". `sdkmanager --licenses` only accepts the licenses of
+    # *remote* packages, so it cannot create those files.
+    #
+    # Accept the licenses of the installed packages in place instead of deleting
+    # them: the later Gradle builds use exactly the package versions from the
+    # runner image (e.g. `build-tools;37.0.0`, platform `android-36`). On Windows
+    # `.github/scripts/AcceptAndroidSdkLicenses.java` asks the sdklib bundled with
+    # the Kotlin Toolchain for the expected hash and writes it to
+    # `<sdk>/licenses/<id>`. Linux/macOS only get the hash-union fallback below,
+    # which is a no-op on images whose licenses are complete.
+    - name: Accept installed Android SDK licenses (Linux/macOS)
+      if: ${{ always() && runner.os != 'Windows' }}
+      shell: bash
       run: |
-        cd ./examples/example-compose
-        ./gradlew build --stacktrace
+        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        if [ -n "$sdk" ]; then
+          python3 - "$sdk" <<'PY'
+        import hashlib, os, re, sys
+
+        sdk = sys.argv[1]
+        lic_dir = os.path.join(sdk, "licenses")
+        if not os.path.isdir(lic_dir):
+            sys.exit(0)
+
+        # Every hash that is already accepted in this SDK, plus the two known
+        # variants of the Android SDK license text (older and current). The
+        # Toolchain may resolve either one from its cached repository metadata.
+        known_hashes = []
+        for entry in sorted(os.listdir(lic_dir)):
+            path = os.path.join(lic_dir, entry)
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        value = line.strip()
+                        if re.fullmatch(r"[0-9a-f]{40}", value):
+                            known_hashes.append(value)
+            except Exception:
+                pass
+        known_hashes.extend([
+            "24333f8a63b6825ea9c5514f83c2829b004d1fee",
+            "efa68a6b3c661d18699d5c026771d5911cdc2f83",
+        ])
+
+        for kind in ("platforms", "build-tools"):
+            root = os.path.join(sdk, kind)
+            if not os.path.isdir(root):
+                continue
+            for name in sorted(os.listdir(root)):
+                manifest = os.path.join(root, name, "package.xml")
+                if not os.path.isfile(manifest):
+                    continue
+                with open(manifest, "rb") as f:
+                    raw = f.read()
+                licenses = {}
+                for m in re.finditer(rb'<license\s+id="([^"]+)"[^>]*>(.*?)</license>', raw, re.S):
+                    licenses[m.group(1).decode()] = m.group(2)
+                for m in re.finditer(rb'uses-license\s+ref="([^"]+)"', raw):
+                    ref = m.group(1).decode()
+                    path = os.path.join(lic_dir, ref)
+                    if os.path.exists(path):
+                        continue
+                    hashes = list(known_hashes)
+                    text = licenses.get(ref)
+                    if text is not None:
+                        hashes.append(hashlib.sha1(text).hexdigest())
+                        hashes.append(hashlib.sha1(text.replace(b"\r\n", b"\n")).hexdigest())
+                    unique = list(dict.fromkeys(hashes))
+                    if not unique:
+                        print(f"WARNING: no accepted license hash for '{ref}' ({kind}/{name})")
+                        continue
+                    with open(path, "w", encoding="utf-8", newline="\n") as f:
+                        f.write("\n".join(unique) + "\n")
+                    print(f"Accepted license '{ref}' for {kind}/{name}: {', '.join(unique)}")
+        PY
+        fi
+    - name: Accept installed Android SDK licenses (Windows)
+      if: ${{ always() && runner.os == 'Windows' }}
+      shell: pwsh
+      run: |
+        # Ask the sdklib bundled with the Kotlin Toolchain which license hashes it
+        # expects. Recomputing them from package.xml/source.properties is fragile:
+        # for some runner-image packages sdklib uses its legacy loader, which
+        # derives both the license id and the license text from source.properties.
+        $cacheRoot = if ($env:KOTLIN_CLI_BOOTSTRAP_CACHE_DIR) {
+          $env:KOTLIN_CLI_BOOTSTRAP_CACHE_DIR
+        } else {
+          Join-Path $env:LOCALAPPDATA 'JetBrains\Kotlin\cli'
+        }
+        $versionLine = Select-String -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'kotlin.bat') `
+          -Pattern '^set kotlin_cli_version=(.+)$' | Select-Object -First 1
+        $lib = $null
+        if ($versionLine) {
+          $version = $versionLine.Matches[0].Groups[1].Value.Trim()
+          $candidate = Join-Path $cacheRoot "kotlin-cli-$version\lib"
+          if (Test-Path $candidate) { $lib = $candidate }
+        }
+        if (-not $lib -and (Test-Path $cacheRoot)) {
+          $jar = Get-ChildItem -LiteralPath $cacheRoot -Recurse -Filter 'sdklib-*.jar' -File -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if ($jar) { $lib = $jar.Directory.FullName }
+        }
+        if (-not $lib) {
+          Write-Host 'WARNING: sdklib of the Kotlin Toolchain was not found, skipping Android SDK license acceptance'
+          exit 0
+        }
+        Write-Host "Using Kotlin Toolchain libraries from $lib"
+        $bin = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin' } else { $null }
+        $javac = if ($bin) { Join-Path $bin 'javac.exe' } else { 'javac' }
+        $java = if ($bin) { Join-Path $bin 'java.exe' } else { 'java' }
+        $work = Join-Path $env:RUNNER_TEMP 'android-sdk-licenses'
+        New-Item -ItemType Directory -Force -Path $work | Out-Null
+        $source = Join-Path $env:GITHUB_WORKSPACE '.github\scripts\AcceptAndroidSdkLicenses.java'
+        & $javac -cp "$lib\*" -d $work $source
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to compile AcceptAndroidSdkLicenses.java' }
+        & $java -cp "$work;$lib\*" AcceptAndroidSdkLicenses
+        if ($LASTEXITCODE -ne 0) { throw 'AcceptAndroidSdkLicenses failed' }
+    - name: Install to local maven
+      run: ${{ matrix.kotlin }} publish mavenLocal
+    - name: Run tests
+      # macOS restricts the platforms, see the `testPlatforms` matrix comment.
+      run: ${{ matrix.kotlin }} test ${{ matrix.testPlatforms }}
+    - name: Build everything
+      # macOS restricts the platforms, see the `buildPlatforms` matrix comment.
+      run: ${{ matrix.kotlin }} build ${{ matrix.buildPlatforms }}
+    # The Kotlin Toolchain example is a standalone project, like the Gradle
+    # examples below. It consumes the artifacts published to Maven Local above.
+    - name: Build the Kotlin Toolchain example project
+      if: ${{ always() }}
+      working-directory: ./examples-kotlin-toolchain/example-mpp
+      run: ${{ matrix.kotlin }} build
+    - name: Test the Kotlin Toolchain example project
+      if: ${{ always() }}
+      working-directory: ./examples-kotlin-toolchain/example-mpp
+      run: ${{ matrix.kotlin }} test
+    - name: Run the Kotlin Toolchain example (native)
+      if: ${{ always() }}
+      working-directory: ./examples-kotlin-toolchain/example-mpp
+      run: ${{ matrix.kotlin }} run -m ${{ matrix.exampleNativeApp }}
+    # Compose Multiplatform example. The apps are built, but not launched: the
+    # desktop/web apps block, and Android/iOS need a device/emulator or Xcode.
+    - name: Build the Kotlin Toolchain Compose example
+      if: ${{ always() }}
+      working-directory: ./examples-kotlin-toolchain/example-compose
+      # macOS restricts the platforms, see the `composeExamplePlatforms`
+      # matrix comment.
+      run: ${{ matrix.kotlin }} build ${{ matrix.composeExamplePlatforms }}
+    - name: Test the Kotlin Toolchain Compose example
+      if: ${{ always() }}
+      working-directory: ./examples-kotlin-toolchain/example-compose
+      run: ${{ matrix.kotlin }} test -m shared -p jvm
+    - name: Build and publish the Gradle plugin to Maven Local (nested Gradle build)
+      if: ${{ always() }}
+      shell: bash
+      working-directory: ./i18n4k-gradle-plugin
+      run: ./gradlew build publishToMavenLocal
+    - name: Build Compose-Multiplatform example
+      # Gradle has no platform filter like `kotlin build -p`, so each host
+      # requests only the tasks of its platform: Linux builds/tests the JVM
+      # (desktop) target, macOS the iOS simulator framework plus the JVM tests,
+      # Windows the full `build`. Only invoking the full `build` everywhere was
+      # the problem: it hangs on Linux (browser tests) and takes ~1h20m on macOS.
+      if: ${{ always() }}
+      shell: bash
+      working-directory: ./examples-gradle/example-compose
+      run: ./gradlew ${{ matrix.gradleComposeTasks }}
     - name: Build JVM example
       if: ${{ always() }}
-      run: |
-        cd ./examples/example-jvm
-        ./gradlew build --stacktrace
+      shell: bash
+      working-directory: ./examples-gradle/example-jvm
+      run: ./gradlew build
     - name: Build MPP example
       if: ${{ always() }}
-      run: |
-        cd ./examples/example-mpp
-        ./gradlew build --stacktrace
+      shell: bash
+      working-directory: ./examples-gradle/example-mpp
+      run: ./gradlew build
     - name: Build Android example
       if: ${{ always() }}
-      run: | 
-        cd ./examples/example-android
-        ./gradlew build --stacktrace
+      shell: bash
+      working-directory: ./examples-gradle/example-android
+      run: ./gradlew build
     - name: Build Android AGP8 example
       if: ${{ always() }}
-      run: | 
-        cd ./examples/example-android-agp8
-        ./gradlew build --stacktrace
-    # Stop Gradle daemon to free looks on cache files.
+      shell: bash
+      working-directory: ./examples-gradle/example-android-agp8
+      run: ./gradlew build
+    # Stop Gradle daemons to free locks on cache files.
     # https://github.com/actions/setup-java/issues/633#issuecomment-2219579714
-    - name: Stop Gradle daemon
+    - name: Stop Gradle daemons
+      shell: bash
       run: |
-        ./gradlew --stop
-        ./examples/example-jvm/gradlew  --stop
-        ./examples/example-mpp/gradlew  --stop
-        ./examples/example-android/gradlew  --stop
-        ./examples/example-android-agp8/gradlew  --stop
-        ./examples/example-compose/gradlew  --stop
+        ./i18n4k-gradle-plugin/gradlew --stop
+        ./examples-gradle/example-jvm/gradlew  --stop
+        ./examples-gradle/example-mpp/gradlew  --stop
+        ./examples-gradle/example-android/gradlew  --stop
+        ./examples-gradle/example-android-agp8/gradlew  --stop
+        ./examples-gradle/example-compose/gradlew  --stop
     - uses: actions/upload-artifact@v4
       if: ${{ always() }}
       with:
         name: test-reports-${{ matrix.os }}
         path: |
-            i18n4k-core/build/test-results/
-            i18n4k-generator/build/test-results/
-            i18n4k-cldr-plural-rules/build/test-results/
+            build/reports/
+            examples-kotlin-toolchain/example-mpp/build/reports/
+            examples-kotlin-toolchain/example-compose/build/reports/
             i18n4k-gradle-plugin/build/test-results/
-            examples/example-jvm/build/test-results/
-            examples/example-mmp/build/test-results/
-            examples/example-android/build/test-results/
-            examples/example-android-agp8/build/test-results/
-            examples/example-compose/build/test-results/
+            examples-gradle/example-jvm/build/test-results/
+            examples-gradle/example-mmp/build/test-results/
+            examples-gradle/example-android/build/test-results/
+            examples-gradle/example-android-agp8/build/test-results/
+            examples-gradle/example-compose/build/test-results/

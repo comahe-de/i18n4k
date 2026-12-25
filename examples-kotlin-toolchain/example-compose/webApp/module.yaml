@@ -1,0 +1,14 @@
+# Web application of the example (Kotlin/Wasm + Compose Multiplatform).
+
+product: wasm-js/app
+
+dependencies:
+  - //shared
+  - $compose.ui
+
+settings:
+  kotlin:
+    version: 2.4.21
+  compose:
+    version: 1.13.0-rc01
+    enabled: true

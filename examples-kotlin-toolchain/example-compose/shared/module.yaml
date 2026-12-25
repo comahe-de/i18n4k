@@ -1,0 +1,77 @@
+# Shared Compose Multiplatform module of the example.
+#
+# It contains the shared UI, the message bundles and the code generated from
+# them. The platform apps (`androidApp`, `desktopApp`, `iosApp`, `webApp`)
+# depend on this module.
+
+product:
+  type: kmp/lib
+  platforms: [ jvm, wasmJs, android, iosArm64, iosSimulatorArm64 ]
+
+# `mavenLocal` lets the example pick up versions published with
+# `./kotlin publish mavenLocal` from the repository root. Maven Central (the
+# Toolchain default) is used for the released artifacts.
+repositories:
+  - mavenLocal
+
+plugins:
+  i18n4k:
+    enabled: true
+    # All locales are generated into the Kotlin code. This keeps the example
+    # self-contained: no language files have to be loaded through Compose
+    # resources at runtime. `example-mpp` shows the resource-file variant.
+    sourceCodeLocales:
+      - en
+      - en_US
+      - en_US_texas
+      - de
+      - fr
+      - nl
+      - hi
+      - bn
+      - ar_EG
+      - fa
+      - de_x_attr_gender
+      - de_x_attr_decl_genitive
+      - en_x_attr_gender
+      - fr_x_attr_gender
+      - nl_x_attr_gender
+      - hi_x_attr_gender
+      - bn_x_attr_gender
+      - ar_EG_x_attr_gender
+      - fa_x_attr_gender
+      - x_attr_emoji
+    # `{thing:LS}` in the message files is shorthand for LocalizedString.
+    valueTypeMapping:
+      LS: de.comahe.i18n4k.strings.LocalizedString
+
+settings:
+  kotlin:
+    version: 2.4.21
+  android:
+    # Compose Multiplatform 1.13 requires API 37.1 or later.
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
+  compose:
+    version: 1.13.0-rc01
+    enabled: true
+    resources:
+      packageName: example.compose.resources
+      # Generate public accessors so previews and the platform apps can use Res.*
+      exposedAccessors: true
+
+dependencies:
+  - $compose.runtime
+  - $compose.foundation
+  # The Toolchain cannot infer the Material3 version for a Compose RC, so use
+  # the explicit coordinate (matching Compose Multiplatform 1.13.0-rc01).
+  - org.jetbrains.compose.material3:material3:1.13.0-rc01
+  - $compose.ui
+  - $compose.components.resources
+  - $compose.preview
+  - $libs.i18n4k.core
+  - $libs.i18n4k.cldr.plural.rules
+
+dependencies@android:
+  - $compose.uiTooling
