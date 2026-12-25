@@ -36,8 +36,8 @@ class AndroidSourceSetToSourceDirectorySet(val androidSources: AndroidSourceDire
         return androidSources.getName()
     }
 
-    override fun srcDir(srcPath: Any): SourceDirectorySet {
-        androidSources.srcDir(srcPath)
+    override fun srcDir(srcPath: Any?): SourceDirectorySet {
+        srcPath?.let { androidSources.srcDir(it) }
         return this
     }
 
