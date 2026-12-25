@@ -32,7 +32,12 @@ kotlin {
     // Android target configured via androidLibrary block (replaces androidTarget + android{})
     androidLibrary {
         namespace = "example.compose.composeapp"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                // Compose Multiplatform 1.13 requires API 37.1 or later.
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
