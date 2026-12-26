@@ -11,12 +11,12 @@ androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.11.0"
 androidx-testExt = "1.3.0"
 composeHotReload = "1.3.0"
-composeMultiplatform = "1.13.0-rc01"
+composeMultiplatform = "1.13.0"
 junit = "4.13.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
-logback = "1.6.8"
-material3 = "1.13.0-rc01"
+logback = "1.6.10"
+material3 = "1.13.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

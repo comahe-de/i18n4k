@@ -35,7 +35,7 @@ settings:
     jdk:
       version: 17
   kotlin:
-    version: 2.4.21
+    version: 2.5.0
 
 # Same Windows workaround as `i18n4k-core`: keep the compiler's IR module name
 # free of ':' so it can be used as a temporary directory name.

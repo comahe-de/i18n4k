@@ -26,7 +26,7 @@ settings:
     # Android 17 (API level 37), 2026
     compileSdk: 37
   kotlin:
-    version: 2.4.21
+    version: 2.5.0
     # Gradle: `compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }`
     freeCompilerArgs:
       - -Xexpect-actual-classes

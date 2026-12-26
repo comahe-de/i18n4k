@@ -4,7 +4,7 @@ group = "examples"
 version = "1.0.0-SNAPSHOT"
 
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     id("de.comahe.i18n4k") version "0.12.0-SNAPSHOT"
 }
 

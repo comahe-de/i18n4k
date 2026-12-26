@@ -1,7 +1,7 @@
 [versions]
 
 # https://kotlinlang.org/docs/releases.html#release-dbbbetails
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 # https://github.com/Kotlin/kotlinx-atomicfu
 kotlinxAtomicfu = "0.33.0"
 # https://github.com/Kotlin/kotlinx.collections.immutable
@@ -15,7 +15,7 @@ kotlinPoet = "2.4.0"
 # https://www.slf4j.org/news.html
 slf4j = "2.0.20"
 # https://logback.qos.ch/news.html
-logback = "1.6.8"
+logback = "1.6.10"
 # https://junit.org/junit4/
 junit = "4.13.2"
 # https://github.com/ZacSweers/kotlin-compile-testing
@@ -33,7 +33,7 @@ jreleaser = "1.27.0"
 # https://plugins.gradle.org/plugin/com.gradle.plugin-publish
 gradlePluginPublish = "2.2.1"
 # https://mvnrepository.com/artifact/org.jetbrains.compose/compose-gradle-plugin
-composePlugin = "1.12.2"
+composePlugin = "1.13.0"
 # https://mvnrepository.com/artifact/com.android.tools.build/gradle?repo=google
 androidPlugin = "9.5.3"
 

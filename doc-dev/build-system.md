@@ -152,7 +152,7 @@ Gradle build.
 
 ## Kotlin / JVM / Android settings
 
-- Kotlin `2.4.21` is pinned per module (`settings.kotlin.version`).
+- Kotlin `2.5.0` is pinned per module (`settings.kotlin.version`).
 - JVM: `settings.jvm.jdk.version: 17` + `settings.jvm.release: 8` reproduce the old
   `jvmTarget = 1.8` / `sourceCompatibility = 1.8`.
 - Android: `minSdk = 21`, `compileSdk = 37` (pinned explicitly; the Toolchain 0.15 default is

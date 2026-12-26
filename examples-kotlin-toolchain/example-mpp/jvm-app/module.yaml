@@ -8,7 +8,7 @@ settings:
     jdk:
       version: 17
   kotlin:
-    version: 2.4.21
+    version: 2.5.0
 
 dependencies:
   - //shared

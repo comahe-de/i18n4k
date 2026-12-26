@@ -54,8 +54,8 @@ section is only used by the nested Gradle build.
 
 ## Version pinning
 
-- Kotlin `2.4.21` is pinned in each module (`settings.kotlin.version: 2.4.21`) and in the
-  version catalog (`kotlin = "2.4.21"`, used by the Gradle plugin).
+- Kotlin `2.5.0` is pinned in each module (`settings.kotlin.version: 2.5.0`) and in the
+  version catalog (`kotlin = "2.5.0"`, used by the Gradle plugin).
 - The Toolchain wrapper pins version 0.15.0.
 - The project version (`0.12.0-SNAPSHOT`) is duplicated in
   `templates/publish.module-template.yaml` and `i18n4k-gradle-plugin/build.gradle.kts`.
@@ -91,7 +91,7 @@ See the table in [`build-system.md`](build-system.md#source-layout). Files were 
 
 1. **`watchosX64` target dropped.** The Gradle build targeted it; the Toolchain does not expose
    that leaf platform. All other targets are present; several are deprecated in Toolchain 0.14 /
-   Kotlin 2.4.21 and emit warnings.
+   Kotlin 2.5.0 and emit warnings.
 2. **JS / Wasm test runners.** Gradle configured Karma/ChromeHeadless and Mocha/NodeJS. The
    Toolchain has a fixed JS/Wasm test host; the browser/node configuration was dropped.
 3. **Dokka / Javadoc removed.** The Toolchain adds an almost empty `-javadoc.jar` and has no

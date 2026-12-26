@@ -78,7 +78,6 @@ It provides
    * iosArm64
    * iosX64
    * iosSimulatorArm64
-   * macosX64
    * macosArm64
    * mingwX64
    * linuxX64
@@ -88,7 +87,6 @@ It provides
    * androidNativeArm32
    * androidNativeArm64
    * tvosArm64
-   * tvosX64
    * tvosSimulatorArm64
    * watchosArm64
    * watchosX86
@@ -491,7 +489,7 @@ very welcome.
 
 [badge-maven]:https://img.shields.io/badge/Maven-Central-6262EC?style=flat
 
-[badge-kotlin]:https://img.shields.io/badge/Kotlin-2.4.21-orange?style=flat
+[badge-kotlin]:https://img.shields.io/badge/Kotlin-2.5.0-orange?style=flat
 
 [badge-gradle]:https://img.shields.io/badge/Gradle-9.9.3-1DA2BD?style=flat
 
